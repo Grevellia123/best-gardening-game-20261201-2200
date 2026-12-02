@@ -12,14 +12,15 @@
   --sage:#829b7b; --deep:#405c49; --deep2:#304b39; --mint:#dcebdc;
   --cream:#f8f4e8; --paper:#fffdf6; --gold:#e6c77b; --butter:#f7ecc8;
   --pink:#e8c8c4; --blush:#f6e3df; --text:#425344; --muted:#829080;
-  --soil:#b9a17d; --soil2:#9b805d; --line:#e5e5d6;
+  --soil:#ab8f66; --soil2:#8d7350; --line:#e5e5d6; --leaf:#6f9a6a;
+  --card-shadow:0 2px 10px #405c4912;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--cream);color:var(--text);font-family:Georgia,'Times New Roman',serif}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 button:disabled{opacity:.4;cursor:not-allowed}
-.app{max-width:1240px;min-width:1024px;margin:auto;padding:18px 20px 8px}
+.app{max-width:1240px;margin:auto;padding:18px 20px 8px}
 h1,h2,h3{color:var(--deep)}
 /* ---------- header ---------- */
 header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -39,12 +40,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 /* ---------- 3-column layout ---------- */
 .layout{display:grid;grid-template-columns:262px minmax(0,1fr) 290px;gap:14px;align-items:start}
 .rail{display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel{background:var(--paper);border:1px solid #e6e4d7;border-radius:18px;padding:15px 16px}
-.panel h2{font-size:18px;margin:0 0 10px}
+.panel{background:var(--paper);border:1px solid #e6e4d7;border-radius:20px;padding:26px 16px 15px;box-shadow:var(--card-shadow)}
+/* Panel titles as little tabs overlapping the top edge — the look of a
+   labelled garden bed marker, inspired by the reference's tabbed panels. */
+.panel h2{display:inline-block;background:var(--sage);color:#fff;font-size:15px;margin:-38px 0 10px;padding:6px 14px;border-radius:20px;box-shadow:0 2px 6px #405c4933}
 .panel h3{font-size:15px;margin:14px 0 8px}
 .panel .hint{font-size:12px;color:var(--muted);line-height:1.5}
 /* ---------- scene ---------- */
-.scene{background:linear-gradient(#dcebdc,#edf0d9);border:1px solid #d5dfcd;border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;transition:background .6s}
+.scene{background:linear-gradient(#dcebdc,#edf0d9);border:1px solid #d5dfcd;border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;transition:background .6s;box-shadow:0 4px 18px #405c4914}
+.scene::before{content:"";position:absolute;top:-70px;right:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff8d6cc,transparent 70%);pointer-events:none}
 .scene.summer{background:linear-gradient(#eef3d2,#f6ecd2)}
 .scene.autumn{background:linear-gradient(#f3e6cf,#efe0c8)}
 .scene.winter{background:linear-gradient(#e2ecf0,#eef1ea)}
@@ -57,11 +61,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 .canhand.show{display:block;animation:slidein .25s ease}
 .garden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto}
 .garden.tool-water{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><text y='26' font-size='26'>🚿</text></svg>") 6 6,pointer}
-.plot{min-height:142px;border-radius:18px;background:var(--soil);border:4px solid #d1bd98;box-shadow:inset 0 5px 10px #806d4e55;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:10px;color:#fff;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.plot{min-height:142px;border-radius:18px;background:var(--soil);border:4px solid #cbb59a;box-shadow:inset 0 5px 10px #806d4e55;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:10px;color:#fff;transition:transform .15s,box-shadow .15s;overflow:hidden}
 .plot:hover{transform:translateY(-2px);box-shadow:inset 0 5px 10px #806d4e55,0 4px 10px #405c4933}
-.plot.empty{background:#bda581}
+.plot.empty{background:#b39a72}
 .plot.planted{background:var(--soil2)}
-.plot.ready{border-color:var(--gold);box-shadow:inset 0 5px 10px #806d4e55,0 0 0 2px var(--gold)}
+.plot.ready{border-color:var(--gold);border-style:dashed;box-shadow:inset 0 5px 10px #806d4e55,0 0 0 2px var(--gold)}
 .plot.watered{border-color:#9ec8b6}
 .crop{font-size:42px;line-height:1.15}
 .crop.pop{animation:pop .35s ease}
@@ -74,12 +78,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 .plot .fx{position:absolute;inset:0;pointer-events:none}
 .drop{position:absolute;font-size:16px;animation:dropfall .7s ease-in forwards}
 .spark{position:absolute;font-size:15px;animation:sparkle .8s ease-out forwards}
-.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
-.action{background:var(--paper);border:1px solid #d9dfd0;color:var(--deep);padding:10px 15px;border-radius:12px;transition:.15s}
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 6px;background:linear-gradient(#f0e7d3,#e9dec4);border:1px solid #ddd2b8;border-radius:18px;padding:10px}
+.action{background:var(--paper);border:1px solid #d9dfd0;color:var(--deep);padding:10px 14px;border-radius:12px;transition:.15s;font-size:14px}
 .action:hover{border-color:var(--sage)}
-.action.active{background:var(--deep);color:#fff}
-.action.primary{background:var(--deep);color:#fff}
+.action.active{background:var(--deep);color:#fff;box-shadow:0 3px 0 var(--deep2)}
+.action.primary{background:var(--deep);color:#fff;box-shadow:0 3px 0 #2c4636}
 .action.primary:hover{background:var(--deep2)}
+.decor{text-align:center;font-size:20px;letter-spacing:10px;opacity:.9;margin:2px 0 4px;pointer-events:none;user-select:none}
 .keys{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
 .keys b{color:var(--deep)}
 /* ---------- seeds / basket ---------- */
@@ -112,30 +117,42 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 .quest.done{opacity:.55}
 .quest small{color:var(--muted)}
 .log{max-height:130px;overflow:auto;font-size:13px;color:var(--muted);line-height:1.7}
-/* ---------- shop / upgrades / collection ---------- */
-.shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ecebdd;font-size:14px}
-.shop-row:last-child{border-bottom:0}
-.shop-row button{background:var(--sage);color:#fff;border-radius:9px;padding:7px 10px}
+/* ---------- shop / upgrades / collection (illustrated cards) ---------- */
+#shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:1px solid #e6e4d7;border-radius:14px;font-size:14px;background:#fbfaf3}
+.shop-row .shop-ico{font-size:30px;line-height:1}
+.shop-row button{align-self:stretch}
+.shop-row button{background:var(--sage);color:#fff;border-radius:9px;padding:8px 10px}
 .shop-row button:hover:not(:disabled){background:var(--deep)}
-.upg{border:1px solid #e6e4d7;border-radius:12px;padding:11px 12px;margin:8px 0;font-size:14px;background:#fbfaf3}
+.upg{border:1px solid #e6e4d7;border-radius:14px;padding:12px;margin:8px 0;font-size:14px;background:#fbfaf3;box-shadow:0 1px 6px #405c4910}
 .upg.owned{border-color:var(--sage);background:#eef4e6}
 .upg .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .upg button{background:var(--sage);color:#fff;border-radius:9px;padding:7px 10px;white-space:nowrap}
 .upg button:hover:not(:disabled){background:var(--deep)}
 .upg small{color:var(--muted);display:block;margin-top:4px;line-height:1.5}
-.coll-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:7px 0;border-bottom:1px solid #f0eee2}
+.coll-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid #f0eee2}
 .coll-row:last-child{border-bottom:0}
+.coll-row span:last-child{font-weight:bold;color:var(--deep)}
+/* ---------- selected seed / at-a-glance ---------- */
+.sel-card{background:#f2f4e9;border:1px solid #e1e7d9;border-radius:14px;padding:12px;font-size:14px;line-height:1.55}
+.sel-card .sel-ico{font-size:30px;line-height:1}
+.sel-card small{color:var(--muted);line-height:1.5;display:block;margin-top:4px}
+.glance{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.tool-hint{font-size:13px;line-height:1.55;margin:8px 0 0;color:var(--deep)}
 .coll-bar{height:8px;background:#ecebdd;border-radius:8px;overflow:hidden;margin-top:6px}
 .coll-bar span{display:block;height:100%;background:var(--gold)}
 /* ---------- lower panels ---------- */
 .lower{display:grid;grid-template-columns:1.1fr .9fr 1fr;gap:14px;margin-top:14px}
+.lower-duo{grid-template-columns:1.2fr 1fr}
 .footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 10px}
 /* ---------- toast / modal / start ---------- */
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%;text-align:center}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%;text-align:center;box-shadow:0 8px 24px #24372955}
 .toast.show{opacity:1}
 .modal-bg{position:fixed;inset:0;background:#24372988;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
 .modal-bg.open{display:flex}
-.modal{background:var(--paper);padding:22px;border-radius:20px;max-width:470px;width:100%;max-height:86vh;overflow:auto;animation:slidein .25s ease}
+.modal{background:var(--paper);padding:22px;border-radius:20px;max-width:470px;width:100%;max-height:86vh;overflow:auto;animation:slidein .25s ease;box-shadow:0 18px 50px #24372944}
+.set-head{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--sage);margin:16px 0 2px;font-weight:bold}
+.set-head:first-of-type{margin-top:6px}
 .modal h2{margin-top:0;color:var(--deep)}
 .modal-close{float:right;background:#edf0e6;padding:7px 11px;border-radius:9px}
 .modal .big{font-size:15px;line-height:1.7}
@@ -146,7 +163,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 .start-card p{color:var(--muted);line-height:1.7;font-size:15px}
 .start-card .goal{background:var(--mint);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;color:var(--deep);margin:16px 0}
 .start-card .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.btn-big{background:var(--deep);color:#fff;padding:13px 24px;border-radius:14px;font-size:16px}
+.start-card .feat-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.start-card .feat-row span{background:var(--mint);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--deep)}
 .btn-big:hover{background:var(--deep2)}
 .btn-soft{background:#edf0e6;color:var(--deep);padding:13px 20px;border-radius:14px;font-size:15px}
 .btn-soft:hover{background:var(--mint)}
@@ -168,7 +186,31 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;fl
 @keyframes slidein{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
 body.no-anim .crop,body.no-anim .plot,body.no-anim .modal,body.no-anim .canhand{animation:none!important;transition:none!important}
 body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow:none!important}
-@media(max-width:1080px){.app{min-width:1000px}}
+/* ---------- responsive: reorganise, never just shrink ----------
+   1024–1180px: garden + right rail side by side; the seasonal left rail
+   becomes a full-width row of three panels underneath, so the garden
+   keeps room to breathe. Below 1024px is a graceful single-column
+   fallback, not a supported mobile layout (desktop-only: no touch
+   controls, no phone testing). */
+@media(max-width:1180px){
+  .app{max-width:1024px}
+  .layout{grid-template-columns:minmax(0,1fr) 290px}
+  .scene{grid-column:1;grid-row:1}
+  .layout>.rail:last-child{grid-column:2;grid-row:1}
+  .layout>.rail:first-child{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .lower{grid-template-columns:1fr 1fr}
+  .lower-trio .panel:last-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .app{padding:12px 12px 6px}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .scene,.layout>.rail:last-child,.layout>.rail:first-child{grid-column:auto;grid-row:auto;display:flex}
+  .layout>.rail:first-child{flex-direction:column}
+  .lower{grid-template-columns:minmax(0,1fr)}
+  .lower-trio .panel:last-child{grid-column:auto}
+  .garden{gap:8px}
+  .plot{min-height:118px}
+}
 </style>
 </head>
 <body>
@@ -199,24 +241,22 @@ body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow
 <div class="layout">
   <div class="rail">
     <section class="panel">
-      <h2>🌰 Seed Pouch</h2>
-      <div class="seed-list" id="seeds"></div>
-      <p class="hint">Click a seed to pick it, then use the Plant tool on a plot. In-season crops sell for <b>+25%</b>.</p>
+      <h2>🗓️ Season Calendar</h2>
+      <div id="calTitle" style="font-size:14px;color:var(--deep)"><b>Spring</b> · Day 1 of 28</div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-bar"><span id="calBar" style="width:4%"></span></div>
+      <div class="fest" id="festBox"></div>
+      <p class="hint" id="calHint"></p>
+      <p class="hint" id="todayEnv"></p>
     </section>
     <section class="panel">
-      <h2>🧺 Harvest Basket</h2>
-      <div class="inventory" id="harvests"></div>
-      <p class="hint">Click a harvested crop to sell it. Basket crops are worth more in their season.</p>
+      <h2>🎯 Daily Wishes</h2>
+      <div id="quests"></div>
+      <p class="hint">New wishes arrive every morning. Claim them for coins and XP.</p>
     </section>
     <section class="panel">
-      <h2>🌼 Garden Almanac</h2>
-      <div style="font-size:13px;line-height:1.8">
-        <b>Spring:</b> gentle beginnings, carrots &amp; tulips.<br>
-        <b>Summer:</b> warm sun, cloudberries thrive.<br>
-        <b>Autumn:</b> golden harvests, pumpkin season.<br>
-        <b>Winter:</b> quiet days, bluebells bloom.
-        <p style="color:var(--muted)">Rain waters every growing plant. Mist keeps soil moist. Breezy days dry the soil — and sometimes blow a few coins your way. Dry soil slows growth.</p>
-      </div>
+      <h2>🌟 Season Goals</h2>
+      <div id="goals" style="font-size:14px;line-height:1.8"></div>
     </section>
   </div>
 
@@ -230,34 +270,38 @@ body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow
     </div>
     <div class="canhand" id="canhand">🚿 Watering can in hand — click a plot to water it</div>
     <div class="garden" id="garden"></div>
+    <div class="decor" id="decor" aria-hidden="true"></div>
     <div class="toolbar">
-      <button class="action active" data-tool="plant">🌱 Plant <span style="opacity:.6">[1]</span></button>
-      <button class="action" data-tool="water">🚿 Water <span style="opacity:.6">[2]</span></button>
-      <button class="action" data-tool="harvest">🧺 Harvest <span style="opacity:.6">[3]</span></button>
-      <button class="action" data-tool="inspect">🔍 Inspect <span style="opacity:.6">[4]</span></button>
-      <button class="action primary" id="nextDay">🌙 End Day</button>
+      <button class="action active" data-tool="plant" title="Plant a seed on an empty plot [1]">🌱 Plant <span style="opacity:.6">[1]</span></button>
+      <button class="action" data-tool="water" title="Water a plant so it grows overnight [2]">🚿 Water <span style="opacity:.6">[2]</span></button>
+      <button class="action" data-tool="harvest" title="Pick a crop that is ready [3]">🧺 Harvest <span style="opacity:.6">[3]</span></button>
+      <button class="action" data-tool="inspect" title="See a plant's growth, soil and value [4]">🔍 Inspect <span style="opacity:.6">[4]</span></button>
+      <button class="action primary" id="nextDay" title="Grow the garden overnight and see a day summary">🌙 End Day</button>
     </div>
     <div class="keys">Select a tool, then choose one of your garden plots. Keys <b>1–4</b> tools · <b>M</b> mute · <b>S</b> settings · <b>Esc</b> close</div>
   </section>
 
   <div class="rail">
     <section class="panel">
-      <h2>🗓️ Season Calendar</h2>
-      <div id="calTitle" style="font-size:14px;color:var(--deep)"><b>Spring</b> · Day 1 of 28</div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-bar"><span id="calBar" style="width:4%"></span></div>
-      <div class="fest" id="festBox"></div>
-      <p class="hint" id="calHint"></p>
+      <h2>🌰 Seed Pouch</h2>
+      <div class="seed-list" id="seeds"></div>
+      <p class="hint">Click a seed to pick it, then use the Plant tool on a plot. In-season crops sell for <b>+25%</b>.</p>
     </section>
     <section class="panel">
-      <h2>🎯 Daily Wishes</h2>
-      <div id="quests"></div>
-      <p class="hint">New wishes arrive every morning. Claim them for coins and XP.</p>
+      <h2>🧺 Harvest Basket</h2>
+      <div class="inventory" id="harvests"></div>
+      <p class="hint">Click a harvested crop to sell it. Basket crops are worth more in their season.</p>
+    </section>
+    <section class="panel">
+      <h2>🔍 Selected Seed</h2>
+      <div id="selectedInfo"></div>
+      <div class="glance" id="glance"></div>
+      <p class="tool-hint" id="toolHint"></p>
     </section>
   </div>
 </div>
 
-<div class="lower">
+<div class="lower lower-trio">
   <section class="panel">
     <h2>🏡 Little Garden Shop</h2>
     <div id="shop"></div>
@@ -275,14 +319,20 @@ body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow
   </section>
 </div>
 
-<div class="lower">
+<div class="lower lower-duo">
   <section class="panel">
     <h2>📜 Garden Journal</h2>
     <div id="journal" class="log">Your gardening story begins today.</div>
   </section>
-  <section class="panel" style="grid-column:span 2">
-    <h2>🌟 Season Goals</h2>
-    <div id="goals" style="font-size:14px;line-height:1.8"></div>
+  <section class="panel">
+    <h2>🌼 Garden Almanac</h2>
+    <div style="font-size:13px;line-height:1.8">
+      <b>Spring:</b> gentle beginnings, carrots &amp; tulips.<br>
+      <b>Summer:</b> warm sun, cloudberries thrive.<br>
+      <b>Autumn:</b> golden harvests, pumpkin season.<br>
+      <b>Winter:</b> quiet days, bluebells bloom.
+      <p style="color:var(--muted)">Rain waters every growing plant. Mist keeps soil moist. Breezy days dry the soil — and sometimes blow a few coins your way. Dry soil slows growth.</p>
+    </div>
   </section>
 </div>
 <div class="footer">Made with a little sunlight and a lot of love. 🌿 Mosslight — a little garden through the seasons.</div>
@@ -307,6 +357,7 @@ body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow
       <button class="btn-big" id="startBtn">🌱 Begin Gardening</button>
       <button class="btn-soft" id="howBtn">How to play</button>
     </div>
+    <div class="feat-row"><span>🌱 9 garden plots</span><span>🌷 6 crops</span><span>🗓️ 4 seasons</span><span>🎪 Day-28 festivals</span></div>
     <p style="font-size:12px;margin-top:16px">Desktop · keyboard &amp; mouse · your garden autosaves in this browser.</p>
   </div>
 </div>
@@ -654,17 +705,23 @@ function droplets(plotEl){
 /* ---------------- FPS tracker + auto step-down ----------------------- */
 const Perf = (function(){
   let frames = [], last = 0, stutters = 0;
-  let markFrames = 0, markStutters = 0;
+  // Window-scoped measurement: mark() clears these, so report() counts
+  // only frames since the mark. (Fix: the old code recorded an absolute
+  // index into `frames`, which the 3,600-frame shift() then invalidated —
+  // report() could return a truncated or empty window.)
+  let winFrames = [], winStutters = 0;
   let slowChecks = 0, lastCheck = 0;
   // mark() starts a measurement window: report() then counts only the
   // frames/stutters since the mark (steady gameplay, setup excluded).
-  function mark(){ markFrames = frames.length; markStutters = stutters; }
+  function mark(){ winFrames = []; winStutters = 0; }
   function tick(now){
     if(last){
       const dt = now - last;
       frames.push(dt);
       if(frames.length > 3600) frames.shift();
-      if(dt > 50) stutters++;
+      winFrames.push(dt);
+      if(winFrames.length > 3600) winFrames.shift();
+      if(dt > 50){ stutters++; winStutters++; }
     }
     last = now;
     if(now - lastCheck > 5000){
@@ -679,6 +736,7 @@ const Perf = (function(){
           setPreset(next);
           showToast("Performance is low — graphics stepped down to " + next + ".");
           addJournal("Graphics stepped down to " + next + " to keep the garden smooth.");
+          render(); // journal entry must reach the DOM now, not on the next action
         }
       } else slowChecks = 0;
     }
@@ -693,14 +751,14 @@ const Perf = (function(){
     return 1000 / med;
   }
   function report(){
-    const recent = frames.slice(markFrames).slice(-3600);
+    const recent = winFrames.slice(-3600);
     const sorted = recent.slice().sort((a, b) => a - b);
     const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
     let dips = 0, run = 0;
     recent.forEach(dt => { if(dt > 1000 / 45){ run++; if(run > 120) dips++; } else run = 0; });
     return { samples:recent.length, medianFps: med ? +(1000 / med).toFixed(1) : 0,
       p95Ms: sorted.length ? +sorted[Math.floor(sorted.length * 0.95)].toFixed(1) : 0,
-      stutters: stutters - markStutters, sustainedDipSeconds: +(dips / 60).toFixed(2) };
+      stutters: winStutters, sustainedDipSeconds: +(dips / 60).toFixed(2) };
   }
   requestAnimationFrame(tick);
   return { report, medianFps, mark };
@@ -722,7 +780,9 @@ function render(){
   scene.className = "scene " + seasonName() + (w.rain ? " rainy" : "");
   $("canhand").classList.toggle("show", state.tool === "water");
   document.querySelector(".garden").classList.toggle("tool-water", state.tool === "water");
-  renderGarden(); renderSeeds(); renderHarvests(); renderQuests();
+  const decor = { spring:"🌸 🌼 🦋 🌷", summer:"🌻 ☀️ 🦋 🌿", autumn:"🍂 🍁 🌰 🍃", winter:"❄️ ⛄ 🌲 ✨" };
+  $("decor").textContent = decor[seasonName()];
+  renderGarden(); renderSeeds(); renderHarvests(); renderQuests(); renderSelected();
   renderShop(); renderCalendar(); renderUpgrades(); renderCollection(); renderGoals();
   $("journal").innerHTML = state.log.map(x => "• " + escapeHTML(x)).join("<br>");
   document.querySelectorAll("[data-tool]").forEach(b =>
@@ -744,7 +804,7 @@ function renderGarden(){
     b.setAttribute("aria-label", "Plot " + (i + 1) + (p ? ", " + CROPS[p.crop].name : ", empty"));
     let html = '<span class="plot-number">Plot ' + (i + 1) + '</span><span class="fx"></span>';
     if(!p){
-      html += '<div class="crop">🟫</div><div class="plot-name">Empty soil</div>' +
+      html += '<div class="crop" style="opacity:.35">🌱</div><div class="plot-name">Empty soil</div>' +
         '<div class="plot-status">Ready for a seed</div>';
     } else {
       const c = CROPS[p.crop], ratio = Math.min(100, p.growth / c.days * 100);
@@ -797,6 +857,26 @@ function renderHarvests(){
   });
   if(!found) el.innerHTML = '<span class="empty-note">Your basket is waiting for its first harvest.</span>';
 }
+function renderSelected(){
+  const id = state.selected, c = CROPS[id];
+  const allowed = cropInSeason(id);
+  const planted = state.plots.filter(p => p).length;
+  const ready = state.plots.filter(p => p && p.growth >= CROPS[p.crop].days).length;
+  const watered = state.plots.filter(p => p && p.watered).length;
+  const hints = {
+    plant: "Plant tool — click an empty plot to sow " + c.name + ".",
+    water: "Water tool — click a plant to give it a drink.",
+    harvest: "Harvest tool — click a ready crop to pick it.",
+    inspect: "Inspect tool — click any plant to see its details."
+  };
+  $("selectedInfo").innerHTML =
+    '<div class="sel-card"><span class="sel-ico">' + c.emoji + '</span> <b>' + c.name + '</b><br>' +
+    '<small>☀️ ' + (c.season === "all" ? "Any season" : (allowed ? "In season · sells +25%" : "Prefers " + c.season)) +
+    ' · 💧 ' + c.days + ' days to grow · 🪙 ' + sellValue(id) + ' coins when sold<br>' +
+    (state.seeds[id] || 0) + ' seeds in your pouch. ' + c.blurb + '</small></div>';
+  $("glance").textContent = "🌱 " + planted + " / 9 planted · ✨ " + ready + " ready · 💧 " + watered + " watered";
+  $("toolHint").textContent = hints[state.tool] || "";
+}
 function renderQuests(){
   const el = $("quests"); el.innerHTML = "";
   state.quests.forEach(q => {
@@ -822,8 +902,8 @@ function renderShop(){
     const c = CROPS[id];
     const allowed = cropInSeason(id);
     const row = document.createElement("div"); row.className = "shop-row";
-    row.innerHTML = "<span>" + c.emoji + " " + c.name + "<br><small>" + c.seed +
-      " coins · " + c.days + " days · " + (allowed ? "In season" : "Out of season") + "</small></span>";
+    row.innerHTML = "<span class=\"shop-ico\">" + c.emoji + "</span><span><b>" + c.name + "</b><br><small>" + c.seed +
+      " coins · " + c.days + " days · " + (allowed ? "★ In season" : "Out of season") + "</small></span>";
     const btn = document.createElement("button"); btn.textContent = "Buy";
     btn.disabled = state.coins < c.seed;
     btn.onclick = () => {
@@ -857,6 +937,8 @@ function renderCalendar(){
       "Progress: <b>" + Math.min(have, f.goal) + " / " + f.goal + "</b> · Reward: 60 coins + 40 XP.";
   $("calHint").textContent = "Day 28 of every season is a Festival. " +
     s.favour.map(id => CROPS[id].name).join(" and ") + " are this season's festival crops.";
+  const w = todaysWeather();
+  $("todayEnv").textContent = "Today: " + w.emoji + " " + w.name + " — " + w.note;
 }
 function renderUpgrades(){
   const el = $("upgrades"); el.innerHTML = "";
@@ -933,6 +1015,7 @@ function showHelp(){
 function showSettings(){
   const s = settings;
   openModal("<h2>⚙ Settings</h2>" +
+    "<div class='set-head'>Graphics</div>" +
     "<div class='set-row'><span>Graphics preset</span><span class='preset-row'>" +
     ["low","medium","high"].map(p =>
       "<button class='preset" + (s.preset === p ? " active" : "") + "' data-preset='" + p + "'>" +
@@ -940,10 +1023,12 @@ function showSettings(){
     "<div class='set-row'><span>Animations</span><input type='checkbox' id='setAnim' " + (s.animations ? "checked" : "") + "></div>" +
     "<div class='set-row'><span>Particles (droplets &amp; sparkles)</span><input type='checkbox' id='setPart' " + (s.particles ? "checked" : "") + "></div>" +
     "<div class='set-row'><span>Soft shadows</span><input type='checkbox' id='setShadow' " + (s.shadows ? "checked" : "") + "></div>" +
+    "<div class='set-head'>Sound</div>" +
     "<div class='set-row'><span>Music</span><input type='checkbox' id='setMusic' " + (s.music ? "checked" : "") + "></div>" +
     "<div class='set-row'><span>Sound effects</span><input type='checkbox' id='setSfx' " + (s.sfx ? "checked" : "") + "></div>" +
     "<div class='set-row'><span>UI zoom</span><input type='range' id='setZoom' min='85' max='115' step='5' value='" + Math.round(s.uiScale * 100) + "'></div>" +
     "<div class='set-row'><span>Show FPS meter</span><input type='checkbox' id='setFps' " + (s.fpsMeter ? "checked" : "") + "></div>" +
+    "<div class='set-head'>Garden</div>" +
     "<div class='set-row'><span>Reset garden (start over)</span><button class='preset' id='resetSave'>Reset save</button></div>" +
     "<p style='font-size:12px;color:var(--muted)'>Settings save automatically and apply live — no reload, no lost progress. " +
     "If the frame rate stays low, the game steps the preset down by itself.</p>");
@@ -966,7 +1051,9 @@ function showSettings(){
   };
 }
 function showDaySummary(info){
-  AudioEngine.setMode("summary");
+  // Festival morning: the summary carries the festival result, so play the
+  // festive music variation; ordinary mornings keep the summary mode.
+  AudioEngine.setMode(info.festival ? "festival" : "summary");
   openModal("<h2>🌙 Day " + (state.day - 1) + " comes to a close</h2>" +
     "<div class='summary-line'><span>Weather</span><b>" + info.weather + "</b></div>" +
     "<div class='summary-line'><span>Plants that grew</span><b>" + info.grown + "</b></div>" +
@@ -1021,10 +1108,13 @@ function usePlot(i, el){
     progressWish("harvest");
     addJournal("Harvested " + c.name + ".");
     AudioEngine.sfx("harvest");
-    render();
-    burst(el, "✨");
-    showToast("Lovely harvest! " + c.name + " added to your basket.");
     checkMasterGardener();
+    render();
+    // Re-query after render(): render() rebuilds the garden, so the old
+    // button `el` is detached and sparks appended to it never show.
+    const freshEl = document.querySelectorAll(".plot")[i];
+    if(freshEl) burst(freshEl, "✨");
+    showToast("Lovely harvest! " + c.name + " added to your basket.");
   } else {
     if(!p){ showToast("An empty plot. Maybe plant something?"); AudioEngine.sfx("error"); return; }
     const c = CROPS[p.crop];

@@ -14,6 +14,7 @@ MOSSLIGHT — A Little Garden Through the Seasons. A cozy 2D gardening game: pla
 - **Weather that matters** — rain waters the garden, mist keeps soil moist, breezy days dry the soil and can blow a few coins your way.
 - **Progression** — coins, XP and levels, daily wishes with claimable rewards, a harvest collection with a Master Gardener bonus, and 3 permanent garden upgrades (Copper Watering Can, Compost Heap, Glasshouse Cloche).
 - **Feel** — watering-can-in-hand badge with droplet animation, harvest sparkles, growth animations, day-summary modal, and autosave so you can continue your garden any time.
+- **Redesigned interface (v3)** — three-zone layout (season info left, garden centre, inventory right), tabbed panels, a selected-seed panel with at-a-glance garden stats, illustrated shop cards, and a tool-belt toolbar with tooltips.
 - **Music & sound** — adaptive Web Audio (pentatonic, title / play / summary / festival modes), SFX for every action, mute any time.
 - **Graphics settings** — Low / Medium / High with FPS auto step-down, persisted locally.
 
@@ -28,7 +29,21 @@ Open `game/index.html` in desktop Chrome. No build step, no network requests —
 
 ## Screenshots
 
-- `01-cover.jpg` — Spring day 14, beds at several growth stages, watering can in hand, seed + harvest inventory, season calendar
-- `02-systems.jpg` — shop, upgrades, harvest collection, season goals, journal
-- `03-autumn.jpg` — Autumn day 78, rain, pumpkins, festival progress
-- `04-day-summary.jpg` — day-summary modal after ending the day
+All screenshots are genuine frames captured from the running game, in `screenshots/`:
+
+- `screenshots/01-cover.jpg` — Spring day 14, beds at several growth stages, watering can in hand, seed + harvest inventory, season calendar
+- `screenshots/02-systems.jpg` — shop cards, upgrades, harvest collection, season goals, selected-seed panel
+- `screenshots/03-autumn.jpg` — Autumn day 78, rain, pumpkins, festival progress, tool-belt toolbar
+- `screenshots/04-day-summary.jpg` — day-summary modal after ending the day
+- `screenshots/05-main-garden.jpg` — fresh garden, day 1
+- `screenshots/06-watering-can.jpg` — watering in progress, droplet animation
+- `screenshots/07-calendar-progression.jpg` — season calendar
+- `screenshots/08-shop.jpg` — seed shop
+- `screenshots/09-settings.jpg` — settings modal
+- `screenshots/10-harvest.jpg` — harvest moment
+- `screenshots/11-redesign-watering.jpg` — redesigned garden, watering with droplet animation, toast at the top
+- `screenshots/12-redesign-settings.jpg` — redesigned settings (Graphics / Sound / Garden sections)
+- `screenshots/13-redesign-harvest.jpg` — harvest moment in the redesigned garden
+- `screenshots/14-redesign-start.jpg` — start screen with feature row
+- `screenshots/15-redesign-winter.jpg` — winter day 85, bluebells, snow decor
+- `screenshots/16-redesign-journal.jpg` — garden journal and almanac
