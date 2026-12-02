@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mosslight — A Little Garden Through the Seasons</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<style>
+/* MOSSLIGHT — pastel sage / mint / cream / soft yellow / soft pink.
+   Desktop-first layout (min 1024px). No orange, no purple dominant. */
+:root{
+  --sage:#829b7b; --deep:#405c49; --deep2:#304b39; --mint:#dcebdc;
+  --cream:#f8f4e8; --paper:#fffdf6; --gold:#e6c77b; --butter:#f7ecc8;
+  --pink:#e8c8c4; --blush:#f6e3df; --text:#425344; --muted:#829080;
+  --soil:#b9a17d; --soil2:#9b805d; --line:#e5e5d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--text);font-family:Georgia,'Times New Roman',serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:disabled{opacity:.4;cursor:not-allowed}
+.app{max-width:1240px;min-width:1024px;margin:auto;padding:18px 20px 8px}
+h1,h2,h3{color:var(--deep)}
+/* ---------- header ---------- */
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo h1{margin:0;font-size:32px;letter-spacing:1px}
+.logo small{color:var(--muted);font-style:italic}
+.head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:14px;white-space:nowrap}
+.stat b{color:var(--deep)}
+.icon-btn{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:15px}
+.icon-btn:hover{background:var(--mint)}
+.icon-btn.active{background:var(--deep);color:#fff}
+.vol{display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.vol input{width:80px;accent-color:var(--sage)}
+#fpsBadge{display:none;background:var(--deep);color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;font-family:monospace}
+#fpsBadge.on{display:block}
+/* ---------- 3-column layout ---------- */
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr) 290px;gap:14px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:var(--paper);border:1px solid #e6e4d7;border-radius:18px;padding:15px 16px}
+.panel h2{font-size:18px;margin:0 0 10px}
+.panel h3{font-size:15px;margin:14px 0 8px}
+.panel .hint{font-size:12px;color:var(--muted);line-height:1.5}
+/* ---------- scene ---------- */
+.scene{background:linear-gradient(#dcebdc,#edf0d9);border:1px solid #d5dfcd;border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;transition:background .6s}
+.scene.summer{background:linear-gradient(#eef3d2,#f6ecd2)}
+.scene.autumn{background:linear-gradient(#f3e6cf,#efe0c8)}
+.scene.winter{background:linear-gradient(#e2ecf0,#eef1ea)}
+.scene.rainy{background:linear-gradient(#cfdeda,#dfe8dd)}
+.sky{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.season{font-size:14px;color:var(--deep)}
+#seasonMessage{font-size:21px;color:var(--deep);margin-top:4px}
+.weather{font-size:14px;background:#ffffffa8;padding:9px 13px;border-radius:20px;white-space:nowrap}
+.canhand{display:none;margin:0 auto 10px;width:fit-content;background:var(--deep);color:#fff;padding:8px 14px;border-radius:20px;font-size:13px}
+.canhand.show{display:block;animation:slidein .25s ease}
+.garden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto}
+.garden.tool-water{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><text y='26' font-size='26'>🚿</text></svg>") 6 6,pointer}
+.plot{min-height:142px;border-radius:18px;background:var(--soil);border:4px solid #d1bd98;box-shadow:inset 0 5px 10px #806d4e55;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:10px;color:#fff;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.plot:hover{transform:translateY(-2px);box-shadow:inset 0 5px 10px #806d4e55,0 4px 10px #405c4933}
+.plot.empty{background:#bda581}
+.plot.planted{background:var(--soil2)}
+.plot.ready{border-color:var(--gold);box-shadow:inset 0 5px 10px #806d4e55,0 0 0 2px var(--gold)}
+.plot.watered{border-color:#9ec8b6}
+.crop{font-size:42px;line-height:1.15}
+.crop.pop{animation:pop .35s ease}
+.crop.sway{animation:sway 3s ease-in-out infinite}
+.plot-name{font-size:13px;margin-top:5px;text-shadow:0 1px 3px #55452e;text-align:center}
+.progress{width:85%;height:7px;background:#55452e66;border-radius:10px;margin-top:8px;overflow:hidden}
+.progress span{display:block;height:100%;background:#dcebb6;transition:width .4s}
+.plot-status{font-size:11px;margin-top:5px;text-align:center}
+.plot-number{position:absolute;top:7px;left:9px;font-size:11px;opacity:.75}
+.plot .fx{position:absolute;inset:0;pointer-events:none}
+.drop{position:absolute;font-size:16px;animation:dropfall .7s ease-in forwards}
+.spark{position:absolute;font-size:15px;animation:sparkle .8s ease-out forwards}
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.action{background:var(--paper);border:1px solid #d9dfd0;color:var(--deep);padding:10px 15px;border-radius:12px;transition:.15s}
+.action:hover{border-color:var(--sage)}
+.action.active{background:var(--deep);color:#fff}
+.action.primary{background:var(--deep);color:#fff}
+.action.primary:hover{background:var(--deep2)}
+.keys{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.keys b{color:var(--deep)}
+/* ---------- seeds / basket ---------- */
+.seed-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seed{background:#f2f4e9;border:1px solid #e1e7d9;border-radius:12px;padding:10px;text-align:left;color:var(--text);transition:.15s}
+.seed:hover{border-color:var(--sage)}
+.seed.selected{border:2px solid var(--sage);background:#e5efdf}
+.seed strong{display:block;font-size:13px}
+.seed small{color:var(--muted);font-size:11px;line-height:1.4;display:block}
+.seed .bonus{color:#8a7a2e;font-weight:bold}
+.inventory{display:flex;gap:8px;flex-wrap:wrap}
+.item{padding:8px 10px;background:#f3f0e4;border:1px solid #e8e4d2;border-radius:10px;font-size:13px}
+.item:hover{background:var(--butter)}
+.empty-note{color:var(--muted);font-size:13px}
+/* ---------- calendar ---------- */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#f2f4e9;font-size:11px;color:var(--muted)}
+.cal-day.past{background:var(--mint);color:var(--deep)}
+.cal-day.today{background:var(--gold);color:#5a4a1a;font-weight:bold;box-shadow:0 0 0 2px #c9a94f}
+.cal-day.festival{background:var(--pink);color:#7a4a44;font-weight:bold}
+.cal-day.today.festival{box-shadow:0 0 0 2px #c98a80}
+.cal-bar{height:8px;background:#ecebdd;border-radius:8px;overflow:hidden}
+.cal-bar span{display:block;height:100%;background:var(--sage)}
+.fest{font-size:13px;line-height:1.55;background:var(--blush);border-radius:12px;padding:10px 12px;margin-top:10px}
+.fest b{color:#7a4a44}
+/* ---------- wishes / journal ---------- */
+.quest{background:#f3f4e9;border-radius:12px;padding:11px 12px;margin:8px 0;font-size:14px;position:relative}
+.quest button{float:right;background:var(--sage);color:#fff;padding:5px 9px;border-radius:8px}
+.quest button:hover{background:var(--deep)}
+.quest.done{opacity:.55}
+.quest small{color:var(--muted)}
+.log{max-height:130px;overflow:auto;font-size:13px;color:var(--muted);line-height:1.7}
+/* ---------- shop / upgrades / collection ---------- */
+.shop-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ecebdd;font-size:14px}
+.shop-row:last-child{border-bottom:0}
+.shop-row button{background:var(--sage);color:#fff;border-radius:9px;padding:7px 10px}
+.shop-row button:hover:not(:disabled){background:var(--deep)}
+.upg{border:1px solid #e6e4d7;border-radius:12px;padding:11px 12px;margin:8px 0;font-size:14px;background:#fbfaf3}
+.upg.owned{border-color:var(--sage);background:#eef4e6}
+.upg .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.upg button{background:var(--sage);color:#fff;border-radius:9px;padding:7px 10px;white-space:nowrap}
+.upg button:hover:not(:disabled){background:var(--deep)}
+.upg small{color:var(--muted);display:block;margin-top:4px;line-height:1.5}
+.coll-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:7px 0;border-bottom:1px solid #f0eee2}
+.coll-row:last-child{border-bottom:0}
+.coll-bar{height:8px;background:#ecebdd;border-radius:8px;overflow:hidden;margin-top:6px}
+.coll-bar span{display:block;height:100%;background:var(--gold)}
+/* ---------- lower panels ---------- */
+.lower{display:grid;grid-template-columns:1.1fr .9fr 1fr;gap:14px;margin-top:14px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 10px}
+/* ---------- toast / modal / start ---------- */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.modal-bg{position:fixed;inset:0;background:#24372988;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-bg.open{display:flex}
+.modal{background:var(--paper);padding:22px;border-radius:20px;max-width:470px;width:100%;max-height:86vh;overflow:auto;animation:slidein .25s ease}
+.modal h2{margin-top:0;color:var(--deep)}
+.modal-close{float:right;background:#edf0e6;padding:7px 11px;border-radius:9px}
+.modal .big{font-size:15px;line-height:1.7}
+.start-overlay{position:fixed;inset:0;background:linear-gradient(160deg,#dcebdcf2,#f8f4e8f2);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.start-overlay.hidden{display:none}
+.start-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:34px 36px;max-width:560px;width:100%;text-align:center;box-shadow:0 18px 50px #405c4933}
+.start-card h1{font-size:40px;margin:0 0 4px}
+.start-card p{color:var(--muted);line-height:1.7;font-size:15px}
+.start-card .goal{background:var(--mint);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;color:var(--deep);margin:16px 0}
+.start-card .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn-big{background:var(--deep);color:#fff;padding:13px 24px;border-radius:14px;font-size:16px}
+.btn-big:hover{background:var(--deep2)}
+.btn-soft{background:#edf0e6;color:var(--deep);padding:13px 20px;border-radius:14px;font-size:15px}
+.btn-soft:hover{background:var(--mint)}
+/* ---------- settings ---------- */
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ecebdd;font-size:14px}
+.set-row:last-child{border-bottom:0}
+.preset-row{display:flex;gap:8px}
+.preset{padding:8px 14px;border-radius:10px;border:1px solid #d9dfd0;background:#fbfaf3}
+.preset.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.set-row input[type=range]{width:140px;accent-color:var(--sage)}
+.set-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--sage)}
+.summary-line{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid #f0eee2}
+.summary-line:last-child{border-bottom:0}
+/* ---------- animations ---------- */
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes dropfall{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes sparkle{0%{transform:scale(.4) translateY(0);opacity:0}30%{opacity:1}100%{transform:scale(1.3) translateY(-26px);opacity:0}}
+@keyframes slidein{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+body.no-anim .crop,body.no-anim .plot,body.no-anim .modal,body.no-anim .canhand{animation:none!important;transition:none!important}
+body.no-shadow .plot,body.no-shadow .panel,body.no-shadow .start-card{box-shadow:none!important}
+@media(max-width:1080px){.app{min-width:1000px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">
+    <h1>🌿 Mosslight</h1>
+    <small>A little garden through the seasons.</small>
+  </div>
+  <div class="head-right">
+    <div class="stats">
+      <div class="stat">🪙 <b id="coins">50</b></div>
+      <div class="stat">⭐ Lv. <b id="level">1</b></div>
+      <div class="stat">✨ <b id="xp">0</b> XP</div>
+      <div class="stat">📅 Day <b id="day">1</b></div>
+      <div class="stat">🏆 <b id="festivals">0</b> festivals</div>
+    </div>
+    <span id="fpsBadge">60 fps</span>
+    <div class="vol" title="Music and sound volume">
+      <button id="muteBtn" class="icon-btn" style="border:0;padding:2px 4px" title="Mute / unmute (M)">🔊</button>
+      <input id="volSlider" type="range" min="0" max="100" value="70" aria-label="Volume">
+    </div>
+    <button id="settingsBtn" class="icon-btn" title="Settings (S)">⚙ Settings</button>
+    <button id="helpBtn" class="icon-btn" title="How to play (H)">? Help</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="rail">
+    <section class="panel">
+      <h2>🌰 Seed Pouch</h2>
+      <div class="seed-list" id="seeds"></div>
+      <p class="hint">Click a seed to pick it, then use the Plant tool on a plot. In-season crops sell for <b>+25%</b>.</p>
+    </section>
+    <section class="panel">
+      <h2>🧺 Harvest Basket</h2>
+      <div class="inventory" id="harvests"></div>
+      <p class="hint">Click a harvested crop to sell it. Basket crops are worth more in their season.</p>
+    </section>
+    <section class="panel">
+      <h2>🌼 Garden Almanac</h2>
+      <div style="font-size:13px;line-height:1.8">
+        <b>Spring:</b> gentle beginnings, carrots &amp; tulips.<br>
+        <b>Summer:</b> warm sun, cloudberries thrive.<br>
+        <b>Autumn:</b> golden harvests, pumpkin season.<br>
+        <b>Winter:</b> quiet days, bluebells bloom.
+        <p style="color:var(--muted)">Rain waters every growing plant. Mist keeps soil moist. Breezy days dry the soil — and sometimes blow a few coins your way. Dry soil slows growth.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="scene" id="scene">
+    <div class="sky">
+      <div>
+        <div class="season" id="season">🌱 Spring · Day 1</div>
+        <div id="seasonMessage">A new beginning.</div>
+      </div>
+      <div class="weather" id="weather">☀️ Sunny day</div>
+    </div>
+    <div class="canhand" id="canhand">🚿 Watering can in hand — click a plot to water it</div>
+    <div class="garden" id="garden"></div>
+    <div class="toolbar">
+      <button class="action active" data-tool="plant">🌱 Plant <span style="opacity:.6">[1]</span></button>
+      <button class="action" data-tool="water">🚿 Water <span style="opacity:.6">[2]</span></button>
+      <button class="action" data-tool="harvest">🧺 Harvest <span style="opacity:.6">[3]</span></button>
+      <button class="action" data-tool="inspect">🔍 Inspect <span style="opacity:.6">[4]</span></button>
+      <button class="action primary" id="nextDay">🌙 End Day</button>
+    </div>
+    <div class="keys">Select a tool, then choose one of your garden plots. Keys <b>1–4</b> tools · <b>M</b> mute · <b>S</b> settings · <b>Esc</b> close</div>
+  </section>
+
+  <div class="rail">
+    <section class="panel">
+      <h2>🗓️ Season Calendar</h2>
+      <div id="calTitle" style="font-size:14px;color:var(--deep)"><b>Spring</b> · Day 1 of 28</div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-bar"><span id="calBar" style="width:4%"></span></div>
+      <div class="fest" id="festBox"></div>
+      <p class="hint" id="calHint"></p>
+    </section>
+    <section class="panel">
+      <h2>🎯 Daily Wishes</h2>
+      <div id="quests"></div>
+      <p class="hint">New wishes arrive every morning. Claim them for coins and XP.</p>
+    </section>
+  </div>
+</div>
+
+<div class="lower">
+  <section class="panel">
+    <h2>🏡 Little Garden Shop</h2>
+    <div id="shop"></div>
+  </section>
+  <section class="panel">
+    <h2>🔧 Garden Upgrades</h2>
+    <div id="upgrades"></div>
+    <p class="hint">Upgrades are permanent. Spend your coins where they help your garden most.</p>
+  </section>
+  <section class="panel">
+    <h2>📖 Harvest Collection</h2>
+    <div id="collection"></div>
+    <div class="coll-bar"><span id="collBar" style="width:0%"></span></div>
+    <p class="hint" id="collHint"></p>
+  </section>
+</div>
+
+<div class="lower">
+  <section class="panel">
+    <h2>📜 Garden Journal</h2>
+    <div id="journal" class="log">Your gardening story begins today.</div>
+  </section>
+  <section class="panel" style="grid-column:span 2">
+    <h2>🌟 Season Goals</h2>
+    <div id="goals" style="font-size:14px;line-height:1.8"></div>
+  </section>
+</div>
+<div class="footer">Made with a little sunlight and a lot of love. 🌿 Mosslight — a little garden through the seasons.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg">
+ <div class="modal">
+  <button class="modal-close" id="modalClose">✕</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+
+<div class="start-overlay" id="startOverlay">
+  <div class="start-card">
+    <h1>🌿 Mosslight</h1>
+    <p><i>A little garden through the seasons.</i></p>
+    <div class="goal">Plant seeds, water them through sun and rain, and harvest across <b>four seasons</b>.
+    Fill your <b>Harvest Collection</b>, win each season's <b>Festival</b> on Day 28,
+    and grow from a first sprout into a Master Gardener.</div>
+    <div class="btn-row">
+      <button class="btn-big" id="startBtn">🌱 Begin Gardening</button>
+      <button class="btn-soft" id="howBtn">How to play</button>
+    </div>
+    <p style="font-size:12px;margin-top:16px">Desktop · keyboard &amp; mouse · your garden autosaves in this browser.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   MOSSLIGHT — A Little Garden Through the Seasons
+   Single-file garden game. Desktop Chrome, keyboard + mouse.
+   Data tables drive crops, weather, wishes, upgrades and festivals.
+   ===================================================================== */
+
+/* ---------------- Data tables (Rama's Mosslight crop design) -------- */
+const CROPS = {
+  turnip:  { name:"Moon Turnip",  emoji:"🌱", seed:8,  days:2, value:18, xp:8,  season:"all",    blurb:"Grows anywhere, any season." },
+  carrot:  { name:"Sun Carrot",   emoji:"🥕", seed:10, days:3, value:25, xp:10, season:"spring", blurb:"Sweetest in spring sunshine." },
+  berry:   { name:"Cloudberry",   emoji:"🫐", seed:15, days:4, value:42, xp:16, season:"summer", blurb:"A summer berry, soft as cloud." },
+  tulip:   { name:"Dew Tulip",    emoji:"🌷", seed:18, days:4, value:48, xp:18, season:"spring", blurb:"Blooms with the morning dew." },
+  pumpkin: { name:"Amber Pumpkin",emoji:"🎃", seed:22, days:5, value:65, xp:24, season:"autumn", blurb:"The golden heart of autumn." },
+  bluebell:{ name:"Bluebell",     emoji:"💠", seed:16, days:3, value:38, xp:14, season:"winter", blurb:"Patient blue in quiet snow." }
+};
+const CROP_IDS = Object.keys(CROPS);
+const SEASONS = [
+  { name:"Spring", emoji:"🌱", days:28, favour:["carrot","tulip"],  message:"A new beginning.",        festGoal:4 },
+  { name:"Summer", emoji:"☀️", days:28, favour:["berry"],          message:"The sun is shining on your garden.", festGoal:4 },
+  { name:"Autumn", emoji:"🍂", days:28, favour:["pumpkin"],        message:"Golden leaves are dancing.", festGoal:4 },
+  { name:"Winter", emoji:"❄️", days:28, favour:["bluebell"],       message:"A quiet winter garden.",   festGoal:3 }
+];
+const WEATHERS = [
+  { name:"Sunny",   emoji:"☀️", rain:false, mist:false, breezy:false, note:"Watered plants grow." },
+  { name:"Drizzle", emoji:"🌦️", rain:true,  mist:false, breezy:false, note:"Light rain waters the garden." },
+  { name:"Mist",    emoji:"🌫️", rain:false, mist:true,  breezy:false, note:"Moist air — every plant grows." },
+  { name:"Breezy",  emoji:"🍃", rain:false, mist:false, breezy:true,  note:"Wind dries the soil — and may blow coins your way." },
+  { name:"Rain",    emoji:"🌧️", rain:true,  mist:false, breezy:false, note:"Rain waters every growing plant." }
+];
+const WISH_POOL = [
+  { type:"plant",   text:"Plant 2 seeds",        goal:2, reward:20 },
+  { type:"water",   text:"Water 2 plants",       goal:2, reward:15 },
+  { type:"harvest", text:"Harvest 1 crop",       goal:1, reward:25 },
+  { type:"plant",   text:"Plant 3 seeds",        goal:3, reward:30 },
+  { type:"water",   text:"Water 3 plants",       goal:3, reward:22 },
+  { type:"harvest", text:"Harvest 2 crops",      goal:2, reward:40 },
+  { type:"sell",    text:"Sell 2 harvested crops", goal:2, reward:30 },
+  { type:"earn",    text:"Earn 40 coins today",  goal:40, reward:25 },
+  { type:"plant",   text:"Plant a crop in season", goal:1, reward:25 },
+  { type:"harvest", text:"Harvest 3 crops",      goal:3, reward:55 }
+];
+const UPGRADES = [
+  { id:"copperCan", name:"Copper Watering Can", icon:"🚿", cost:120, level:2,
+    text:"Watering a plant also grows it a little right away.",
+    detail:"Watering gives +1 growth immediately (once per watering)." },
+  { id:"compost",   name:"Compost Heap",        icon:"🌱", cost:150, level:3,
+    text:"Rich soil — every harvest sells for +4 coins.",
+    detail:"Each sold crop earns +4 coins on top of its value." },
+  { id:"greenhouse",name:"Glasshouse Cloche",   icon:"🔔", cost:200, level:5,
+    text:"Sheltered beds — plant any crop in any season.",
+    detail:"Removes the out-of-season planting restriction." }
+];
+const SEASON_BONUS = 1.25; // in-season crops sell for +25%
+
+/* ---------------- Safe storage (localStorage + memory fallback) ----- */
+const memStore = {};
+function storeGet(key){
+  try{ return localStorage.getItem(key); }
+  catch(e){ return (key in memStore) ? memStore[key] : null; }
+}
+function storeSet(key, value){
+  try{ localStorage.setItem(key, value); }
+  catch(e){ memStore[key] = value; }
+}
+function storeDel(key){
+  try{ localStorage.removeItem(key); }catch(e){ delete memStore[key]; }
+}
+const SAVE_KEY = "mosslight-save";
+const SETTINGS_KEY = "mosslight-settings";
+
+/* ---------------- State --------------------------------------------- */
+function freshState(){
+  return {
+    version: 2, coins:50, xp:0, level:1, day:1, tool:"plant", selected:"turnip",
+    seeds:{ turnip:3, carrot:1, berry:0, tulip:0, pumpkin:0, bluebell:0 },
+    harvests:{}, harvestedTotal:{},
+    plots:Array.from({ length:9 }, () => null),
+    log:["Welcome to Mosslight! Your little garden is waiting."],
+    quests:[], weather:0, festivals:0, festivalsWon:[], festHarvest:0,
+    upgradesOwned:{}, masterBonus:false, started:false
+  };
+}
+function migrateSave(raw){
+  let s;
+  try{ s = JSON.parse(raw); }catch(e){ return freshState(); }
+  if(!s || typeof s !== "object" || !Array.isArray(s.plots) || s.plots.length !== 9) return freshState();
+  const base = freshState();
+  const out = Object.assign(base, s);
+  out.version = 2;
+  CROP_IDS.forEach(id => {
+    if(typeof out.seeds[id] !== "number") out.seeds[id] = 0;
+    if(typeof out.harvests[id] !== "number") out.harvests[id] = 0;
+    if(typeof out.harvestedTotal[id] !== "number") out.harvestedTotal[id] = 0;
+  });
+  out.plots = out.plots.map(p => {
+    if(!p) return null;
+    return { crop:p.crop, growth:Math.max(0, p.growth|0), watered:!!p.watered };
+  });
+  if(!Array.isArray(out.quests)) out.quests = [];
+  if(!Array.isArray(out.log)) out.log = ["Welcome to Mosslight!"];
+  if(typeof out.festivals !== "number") out.festivals = 0;
+  if(!Array.isArray(out.festivalsWon)) out.festivalsWon = [];
+  if(!out.upgradesOwned || typeof out.upgradesOwned !== "object") out.upgradesOwned = {};
+  return out;
+}
+let state = migrateSave(storeGet(SAVE_KEY));
+function writeSave(){ try{ storeSet(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------------- Settings ------------------------------------------ */
+const DEFAULT_SETTINGS = {
+  preset:"medium", animations:true, particles:true, shadows:true,
+  music:true, sfx:true, muted:false, volume:70, uiScale:1, fpsMeter:false
+};
+let settings = DEFAULT_SETTINGS;
+try{
+  const raw = storeGet(SETTINGS_KEY);
+  if(raw){ const parsed = JSON.parse(raw); settings = Object.assign({}, DEFAULT_SETTINGS, parsed); }
+}catch(e){ settings = Object.assign({}, DEFAULT_SETTINGS); }
+function writeSettings(){ try{ storeSet(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){} }
+function applySettings(){
+  document.body.classList.toggle("no-anim", !settings.animations);
+  document.body.classList.toggle("no-shadow", !settings.shadows);
+  document.documentElement.style.setProperty("--app-scale", settings.uiScale);
+  document.querySelector(".app").style.zoom = settings.uiScale;
+  document.getElementById("fpsBadge").classList.toggle("on", !!settings.fpsMeter);
+  const mute = document.getElementById("muteBtn");
+  mute.textContent = (settings.muted || !settings.music && !settings.sfx) ? "🔇" : "🔊";
+  document.getElementById("volSlider").value = settings.volume;
+  AudioEngine.applyVolume();
+}
+function setPreset(name){
+  settings.preset = name;
+  if(name === "low"){ settings.animations = false; settings.particles = false; settings.shadows = false; settings.uiScale = 1; }
+  if(name === "medium"){ settings.animations = true; settings.particles = true; settings.shadows = false; settings.uiScale = 1; }
+  if(name === "high"){ settings.animations = true; settings.particles = true; settings.shadows = true; settings.uiScale = 1; }
+  writeSettings(); applySettings();
+}
+
+/* ---------------- Helpers ------------------------------------------- */
+const $ = id => document.getElementById(id);
+function seasonIdx(){ return Math.floor((state.day - 1) / 28) % 4; }
+function season(){ return SEASONS[seasonIdx()]; }
+function seasonDay(){ return ((state.day - 1) % 28) + 1; }
+function seasonName(){ return season().name.toLowerCase(); }
+function todaysWeather(){ return WEATHERS[state.weather]; }
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+let toastTimer = null;
+function showToast(msg){
+  const el = $("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+function addJournal(msg){
+  state.log.unshift("Day " + state.day + ": " + msg);
+  state.log = state.log.slice(0, 14);
+}
+function cropInSeason(id){
+  if(state.upgradesOwned.greenhouse) return true;
+  const c = CROPS[id];
+  return c.season === "all" || c.season === seasonName();
+}
+function sellValue(id){
+  const c = CROPS[id];
+  let v = c.value;
+  if(c.season === seasonName()) v = Math.round(v * SEASON_BONUS);
+  if(state.upgradesOwned.compost) v += 4;
+  return v;
+}
+function grantXP(amount){
+  state.xp += amount;
+  let leveled = false;
+  while(state.xp >= state.level * 100){
+    state.xp -= state.level * 100; state.level++;
+    state.coins += 20; leveled = true;
+    addJournal("You reached level " + state.level + "! Bonus: 20 coins.");
+  }
+  if(leveled){
+    showToast("Level up! You are now level " + state.level + " 🌟");
+    AudioEngine.sfx("levelup");
+    burst($("level"), "✨");
+  }
+}
+function progressWish(type, amount){
+  state.quests.forEach(q => {
+    if(q.type === type && !q.claimed && q.progress < q.goal){
+      q.progress = Math.min(q.goal, q.progress + (amount || 1));
+    }
+  });
+}
+function buildWishes(){
+  // Deterministic daily wishes: 3 picks from the pool, rotated by day.
+  const picks = [];
+  for(let k = 0; k < 3; k++){
+    const src = WISH_POOL[(state.day * 3 + k * 4) % WISH_POOL.length];
+    picks.push({ text:src.text, type:src.type, goal:src.goal, progress:0, reward:src.reward, claimed:false });
+  }
+  state.quests = picks;
+}
+if(!state.quests || !state.quests.length) buildWishes();
+function festivalGoal(){
+  const s = season();
+  return { crops:s.favour, goal:s.festGoal, key:seasonIdx() + "-" + Math.floor((state.day - 1) / 28) };
+}
+/* ---------------- Audio engine (Web Audio synthesis, Supporting) ---- */
+const AudioEngine = (function(){
+  let ctx = null, master = null, musicBus = null, sfxBus = null;
+  let musicTimer = null, nextNoteAt = 0, beatStep = 0, mode = "title";
+  let duckUntil = 0;
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C D E G A C6
+  const BASS  = [130.81, 146.83, 164.81, 196.00];
+  function ensure(){
+    if(ctx) return ctx;
+    try{
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.connect(master);
+    }catch(e){ ctx = null; }
+    return ctx;
+  }
+  function applyVolume(){
+    if(!master) return;
+    const v = settings.volume / 100;
+    master.gain.value = settings.muted ? 0 : v;
+    musicBus.gain.value = settings.music ? 0.5 : 0;
+    sfxBus.gain.value = settings.sfx ? 1 : 0;
+  }
+  function unlock(){
+    const c = ensure();
+    if(c && c.state === "suspended") c.resume();
+    applyVolume();
+    startMusic();
+  }
+  function tone(bus, freq, at, dur, type, gain, slideTo){
+    if(!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, at);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + 0.05);
+  }
+  function scheduleMusic(){
+    if(!ctx || !settings.music || settings.muted) return;
+    const spb = mode === "title" ? 0.62 : mode === "summary" ? 0.58 : 0.46;
+    while(nextNoteAt < ctx.currentTime + 0.35){
+      const now = ctx.currentTime;
+      const at = Math.max(nextNoteAt, now + 0.01);
+      const duck = now < duckUntil ? 0.35 : 1;
+      if(beatStep % 8 === 0){
+        const root = BASS[(Math.floor(beatStep / 8) + (seasonIdx())) % 4];
+        tone(musicBus, root, at, spb * 4, "triangle", 0.10 * duck);
+        tone(musicBus, root * 1.5, at, spb * 4, "sine", 0.05 * duck);
+      }
+      if(beatStep % 2 === 0 || mode === "play"){
+        const n = SCALE[(beatStep * 3 + seasonIdx()) % SCALE.length];
+        tone(musicBus, n, at, spb * 1.6, "sine", 0.075 * duck);
+        if(beatStep % 4 === 2) tone(musicBus, n / 2, at, spb, "triangle", 0.04 * duck);
+      }
+      if(mode === "festival" && beatStep % 4 === 0){
+        tone(musicBus, SCALE[(beatStep + 2) % SCALE.length] * 2, at, 0.3, "sine", 0.05 * duck);
+      }
+      nextNoteAt = at + spb;
+      beatStep++;
+    }
+  }
+  function startMusic(){
+    if(!ctx || musicTimer) return;
+    nextNoteAt = ctx.currentTime + 0.1; beatStep = 0;
+    musicTimer = setInterval(scheduleMusic, 180);
+  }
+  function setMode(m){ mode = m; }
+  function duck(){
+    if(!ctx) return;
+    duckUntil = ctx.currentTime + 0.35;
+  }
+  function sfx(kind){
+    if(!ensure() || !settings.sfx || settings.muted) return;
+    if(ctx.state === "suspended") return;
+    const t = ctx.currentTime + 0.01;
+    duck();
+    if(kind === "plant"){ tone(sfxBus, 320, t, 0.18, "sine", 0.22, 140); }
+    else if(kind === "water"){
+      for(let i = 0; i < 3; i++) tone(sfxBus, 900 - i * 220, t + i * 0.09, 0.12, "sine", 0.12, 500 - i * 120);
+    }
+    else if(kind === "harvest"){
+      [660, 830, 990].forEach((f, i) => tone(sfxBus, f, t + i * 0.07, 0.22, "triangle", 0.16));
+    }
+    else if(kind === "coin"){ tone(sfxBus, 1320, t, 0.12, "sine", 0.16); tone(sfxBus, 1760, t + 0.09, 0.2, "sine", 0.16); }
+    else if(kind === "error"){ tone(sfxBus, 140, t, 0.22, "sawtooth", 0.07, 90); }
+    else if(kind === "click"){ tone(sfxBus, 700, t, 0.06, "sine", 0.10); }
+    else if(kind === "levelup"){
+      [523, 659, 784, 1047].forEach((f, i) => tone(sfxBus, f, t + i * 0.09, 0.3, "triangle", 0.16));
+    }
+    else if(kind === "season"){
+      [392, 523, 659, 784].forEach((f, i) => tone(sfxBus, f, t + i * 0.11, 0.35, "sine", 0.14));
+    }
+  }
+  return {
+    unlock, applyVolume, setMode, sfx,
+    state(){ return { hasCtx:!!ctx, ctxState:ctx ? ctx.state : "none", muted:settings.muted, volume:settings.volume, music:settings.music, sfx:settings.sfx, mode }; }
+  };
+})();
+
+/* ---------------- Particles / effects -------------------------------- */
+function burst(anchorEl, glyph){
+  if(!settings.particles || !settings.animations) return;
+  const host = anchorEl && anchorEl.closest ? anchorEl.closest(".plot") : null;
+  const layer = host ? host.querySelector(".fx") : document.querySelector(".scene");
+  if(!layer) return;
+  for(let i = 0; i < 5; i++){
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = glyph || "✨";
+    s.style.left = (20 + Math.random() * 55) + "%";
+    s.style.top = (15 + Math.random() * 45) + "%";
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 900);
+  }
+}
+function droplets(plotEl){
+  if(!settings.particles || !settings.animations) return;
+  const layer = plotEl.querySelector(".fx");
+  if(!layer) return;
+  for(let i = 0; i < 4; i++){
+    const s = document.createElement("span");
+    s.className = "drop";
+    s.textContent = "💧";
+    s.style.left = (15 + i * 20 + Math.random() * 8) + "%";
+    s.style.top = (8 + Math.random() * 10) + "%";
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 800);
+  }
+}
+
+/* ---------------- FPS tracker + auto step-down ----------------------- */
+const Perf = (function(){
+  let frames = [], last = 0, stutters = 0;
+  let markFrames = 0, markStutters = 0;
+  let slowChecks = 0, lastCheck = 0;
+  // mark() starts a measurement window: report() then counts only the
+  // frames/stutters since the mark (steady gameplay, setup excluded).
+  function mark(){ markFrames = frames.length; markStutters = stutters; }
+  function tick(now){
+    if(last){
+      const dt = now - last;
+      frames.push(dt);
+      if(frames.length > 3600) frames.shift();
+      if(dt > 50) stutters++;
+    }
+    last = now;
+    if(now - lastCheck > 5000){
+      lastCheck = now;
+      const med = medianFps();
+      if(med > 0 && med < 40 && settings.preset !== "low"){
+        slowChecks++;
+        if(slowChecks >= 2){
+          slowChecks = 0;
+          const order = ["high", "medium", "low"];
+          const next = order[Math.min(2, order.indexOf(settings.preset) + 1)];
+          setPreset(next);
+          showToast("Performance is low — graphics stepped down to " + next + ".");
+          addJournal("Graphics stepped down to " + next + " to keep the garden smooth.");
+        }
+      } else slowChecks = 0;
+    }
+    const badge = document.getElementById("fpsBadge");
+    if(settings.fpsMeter && badge) badge.textContent = Math.round(medianFps()) + " fps";
+    requestAnimationFrame(tick);
+  }
+  function medianFps(){
+    if(frames.length < 10) return 0;
+    const sorted = frames.slice(-600).sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    return 1000 / med;
+  }
+  function report(){
+    const recent = frames.slice(markFrames).slice(-3600);
+    const sorted = recent.slice().sort((a, b) => a - b);
+    const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+    let dips = 0, run = 0;
+    recent.forEach(dt => { if(dt > 1000 / 45){ run++; if(run > 120) dips++; } else run = 0; });
+    return { samples:recent.length, medianFps: med ? +(1000 / med).toFixed(1) : 0,
+      p95Ms: sorted.length ? +sorted[Math.floor(sorted.length * 0.95)].toFixed(1) : 0,
+      stutters: stutters - markStutters, sustainedDipSeconds: +(dips / 60).toFixed(2) };
+  }
+  requestAnimationFrame(tick);
+  return { report, medianFps, mark };
+})();
+
+/* ---------------- Rendering ------------------------------------------ */
+function render(){
+  $("coins").textContent = state.coins;
+  $("level").textContent = state.level;
+  $("xp").textContent = state.xp;
+  $("day").textContent = state.day;
+  $("festivals").textContent = state.festivals;
+  const s = season();
+  $("season").textContent = s.emoji + " " + s.name + " · Day " + seasonDay() + " of 28";
+  $("seasonMessage").textContent = s.message;
+  const w = todaysWeather();
+  $("weather").textContent = w.emoji + " " + w.name + " day · " + w.note;
+  const scene = $("scene");
+  scene.className = "scene " + seasonName() + (w.rain ? " rainy" : "");
+  $("canhand").classList.toggle("show", state.tool === "water");
+  document.querySelector(".garden").classList.toggle("tool-water", state.tool === "water");
+  renderGarden(); renderSeeds(); renderHarvests(); renderQuests();
+  renderShop(); renderCalendar(); renderUpgrades(); renderCollection(); renderGoals();
+  $("journal").innerHTML = state.log.map(x => "• " + escapeHTML(x)).join("<br>");
+  document.querySelectorAll("[data-tool]").forEach(b =>
+    b.classList.toggle("active", b.dataset.tool === state.tool));
+  writeSave();
+}
+function plotVisual(p){
+  const c = CROPS[p.crop];
+  if(p.growth >= c.days) return c.emoji;
+  if(p.growth >= Math.ceil(c.days * 0.6)) return "🌿";
+  if(p.growth >= 1) return "🌱";
+  return "🌰";
+}
+function renderGarden(){
+  const el = $("garden"); el.innerHTML = "";
+  state.plots.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.className = "plot " + (p ? "planted" : "empty");
+    b.setAttribute("aria-label", "Plot " + (i + 1) + (p ? ", " + CROPS[p.crop].name : ", empty"));
+    let html = '<span class="plot-number">Plot ' + (i + 1) + '</span><span class="fx"></span>';
+    if(!p){
+      html += '<div class="crop">🟫</div><div class="plot-name">Empty soil</div>' +
+        '<div class="plot-status">Ready for a seed</div>';
+    } else {
+      const c = CROPS[p.crop], ratio = Math.min(100, p.growth / c.days * 100);
+      const ready = p.growth >= c.days;
+      if(ready) b.classList.add("ready");
+      if(p.watered) b.classList.add("watered");
+      html += '<div class="crop' + (ready ? " sway" : "") + '">' + plotVisual(p) + '</div>' +
+        '<div class="plot-name">' + c.name + '</div>' +
+        '<div class="progress"><span style="width:' + ratio + '%"></span></div>' +
+        '<div class="plot-status">' + (ready ? "✨ Ready to harvest" :
+          (p.watered ? "💧 Watered" : "☀️ Needs water")) +
+          ' · ' + Math.min(p.growth, c.days) + '/' + c.days + '</div>';
+    }
+    b.innerHTML = html;
+    b.onclick = () => usePlot(i, b);
+    el.appendChild(b);
+  });
+}
+function renderSeeds(){
+  const el = $("seeds"); el.innerHTML = "";
+  CROP_IDS.forEach(id => {
+    const c = CROPS[id];
+    const allowed = cropInSeason(id);
+    const b = document.createElement("button");
+    b.className = "seed" + (state.selected === id ? " selected" : "");
+    b.innerHTML = "<strong>" + c.emoji + " " + c.name + "</strong>" +
+      "<small>" + (state.seeds[id] || 0) + " seeds · " + c.days + " days · " +
+      c.blurb + "</small>" +
+      "<small class=\"bonus\">" + (c.season === "all" ? "Any season" :
+        (allowed ? "★ In season · sells +25%" : "Out of season")) + "</small>";
+    b.onclick = () => { state.selected = id; state.tool = "plant"; AudioEngine.sfx("click"); render(); showToast(c.name + " selected."); };
+    el.appendChild(b);
+  });
+}
+function renderHarvests(){
+  const el = $("harvests"); el.innerHTML = "";
+  let found = false;
+  CROP_IDS.forEach(id => {
+    const n = state.harvests[id] || 0;
+    if(n > 0){
+      found = true;
+      const c = CROPS[id];
+      const b = document.createElement("button");
+      b.className = "item";
+      b.textContent = c.emoji + " " + c.name + " × " + n + " · " + sellValue(id) + "c each";
+      b.title = "Click to sell all for " + (n * sellValue(id)) + " coins";
+      b.onclick = () => sellCrop(id);
+      el.appendChild(b);
+    }
+  });
+  if(!found) el.innerHTML = '<span class="empty-note">Your basket is waiting for its first harvest.</span>';
+}
+function renderQuests(){
+  const el = $("quests"); el.innerHTML = "";
+  state.quests.forEach(q => {
+    const d = document.createElement("div");
+    d.className = "quest" + (q.claimed ? " done" : "");
+    d.innerHTML = "<b>" + escapeHTML(q.text) + "</b><br><small>" +
+      Math.min(q.progress, q.goal) + "/" + q.goal + " · Reward: " + q.reward + " coins</small>";
+    if(q.progress >= q.goal && !q.claimed){
+      const btn = document.createElement("button"); btn.textContent = "Claim";
+      btn.onclick = () => {
+        q.claimed = true; state.coins += q.reward; grantXP(10);
+        addJournal("Completed wish: " + q.text + " (+" + q.reward + " coins).");
+        AudioEngine.sfx("coin"); render(); showToast("Wish complete! +" + q.reward + " coins.");
+      };
+      d.appendChild(btn);
+    } else if(q.claimed) d.innerHTML += "<br><small>✓ Completed</small>";
+    el.appendChild(d);
+  });
+}
+function renderShop(){
+  const el = $("shop"); el.innerHTML = "";
+  CROP_IDS.forEach(id => {
+    const c = CROPS[id];
+    const allowed = cropInSeason(id);
+    const row = document.createElement("div"); row.className = "shop-row";
+    row.innerHTML = "<span>" + c.emoji + " " + c.name + "<br><small>" + c.seed +
+      " coins · " + c.days + " days · " + (allowed ? "In season" : "Out of season") + "</small></span>";
+    const btn = document.createElement("button"); btn.textContent = "Buy";
+    btn.disabled = state.coins < c.seed;
+    btn.onclick = () => {
+      state.coins -= c.seed;
+      state.seeds[id] = (state.seeds[id] || 0) + 1;
+      addJournal("Bought " + c.name + " seed for " + c.seed + " coins.");
+      AudioEngine.sfx("coin"); render(); showToast("Seed added to your pouch.");
+    };
+    row.appendChild(btn); el.appendChild(row);
+  });
+}
+function renderCalendar(){
+  const s = season(), day = seasonDay();
+  $("calTitle").innerHTML = "<b>" + s.emoji + " " + s.name + "</b> · Day " + day + " of 28";
+  const grid = $("calGrid"); grid.innerHTML = "";
+  for(let d = 1; d <= 28; d++){
+    const cell = document.createElement("div");
+    cell.className = "cal-day" + (d < day ? " past" : "") + (d === day ? " today" : "") + (d === 28 ? " festival" : "");
+    cell.textContent = d;
+    cell.title = d === 28 ? "Season Festival — harvest the festival crops!" : s.name + " day " + d;
+    grid.appendChild(cell);
+  }
+  $("calBar").style.width = Math.round(day / 28 * 100) + "%";
+  const f = festivalGoal();
+  const have = state.festHarvest;
+  const won = state.festivalsWon.includes(f.key);
+  const names = f.crops.map(id => CROPS[id].name).join(" & ");
+  $("festBox").innerHTML = won
+    ? "<b>🎉 Festival won!</b><br>You harvested " + have + " festival crops this season."
+    : "<b>🎪 " + s.name + " Festival — Day 28</b><br>Harvest <b>" + f.goal + " " + names + "</b> before the festival. " +
+      "Progress: <b>" + Math.min(have, f.goal) + " / " + f.goal + "</b> · Reward: 60 coins + 40 XP.";
+  $("calHint").textContent = "Day 28 of every season is a Festival. " +
+    s.favour.map(id => CROPS[id].name).join(" and ") + " are this season's festival crops.";
+}
+function renderUpgrades(){
+  const el = $("upgrades"); el.innerHTML = "";
+  UPGRADES.forEach(u => {
+    const owned = !!state.upgradesOwned[u.id];
+    const locked = state.level < u.level;
+    const d = document.createElement("div");
+    d.className = "upg" + (owned ? " owned" : "");
+    d.innerHTML = '<div class="row"><span><b>' + u.icon + " " + u.name + "</b>" +
+      (owned ? " ✓ Owned" : " · " + u.cost + " coins · needs Lv. " + u.level) + "</span></div>" +
+      "<small>" + u.text + " " + u.detail + "</small>";
+    if(!owned){
+      const btn = document.createElement("button");
+      btn.textContent = locked ? "Locked (Lv. " + u.level + ")" : "Buy · " + u.cost + "c";
+      btn.disabled = locked || state.coins < u.cost;
+      btn.onclick = () => {
+        state.coins -= u.cost; state.upgradesOwned[u.id] = true;
+        addJournal("Bought upgrade: " + u.name + " (" + u.cost + " coins).");
+        AudioEngine.sfx("coin"); render(); showToast(u.name + " installed in your garden!");
+      };
+      d.querySelector(".row").appendChild(btn);
+    }
+    el.appendChild(d);
+  });
+}
+function renderCollection(){
+  const el = $("collection"); el.innerHTML = "";
+  let done = 0;
+  CROP_IDS.forEach(id => {
+    const n = state.harvestedTotal[id] || 0;
+    if(n > 0) done++;
+    const row = document.createElement("div");
+    row.className = "coll-row";
+    row.innerHTML = "<span>" + CROPS[id].emoji + " " + CROPS[id].name + "</span><span>" +
+      (n > 0 ? "✓ × " + n : "— not yet —") + "</span>";
+    el.appendChild(row);
+  });
+  $("collBar").style.width = Math.round(done / CROP_IDS.length * 100) + "%";
+  $("collHint").textContent = done + " of " + CROP_IDS.length + " crops harvested. " +
+    (done >= CROP_IDS.length ? "Master Gardener! Every crop in your book." :
+      "Harvest every crop to become a Master Gardener (+50 coins, +50 XP).");
+}
+function renderGoals(){
+  const s = season();
+  const f = festivalGoal();
+  const have = state.festHarvest;
+  const totalHarvest = CROP_IDS.reduce((n, id) => n + (state.harvestedTotal[id] || 0), 0);
+  const nextLevelAt = state.level * 100;
+  $("goals").innerHTML =
+    "🌟 <b>Reach level " + (state.level + 1) + "</b> — " + state.xp + " / " + nextLevelAt + " XP<br>" +
+    "🎪 <b>" + s.name + " Festival</b> — harvest " + f.goal + " " + f.crops.map(id => CROPS[id].name).join(" / ") +
+    " by Day 28 (" + Math.min(have, f.goal) + " / " + f.goal + ")<br>" +
+    "📖 <b>Master Gardener</b> — harvest all 6 crops (" + totalHarvest + " harvested so far)<br>" +
+    "🌿 <b>Season " + (Math.floor((state.day - 1) / 112) + 1) + " of your garden</b> — " +
+    state.festivals + " festival" + (state.festivals === 1 ? "" : "s") + " won";
+}
+
+/* ---------------- Modal helpers -------------------------------------- */
+function openModal(html){
+  $("modalContent").innerHTML = html;
+  $("modalBg").classList.add("open");
+}
+function closeModal(){ $("modalBg").classList.remove("open"); }
+function showHelp(){
+  openModal("<h2>🌿 How to play Mosslight</h2>" +
+    "<div class='big'><b>1. Plant</b> — pick a seed from your pouch, choose the Plant tool, click an empty plot.<br>" +
+    "<b>2. Water</b> — pick the Water tool (the watering can!) and click a plant. Watered plants grow overnight. Rain and mist water for you.<br>" +
+    "<b>3. Harvest</b> — when a crop is ready, use the Harvest tool, then click it in your basket to sell it. In-season crops sell for +25%.<br>" +
+    "<b>4. Inspect</b> — check any plant's growth, soil and value.<br>" +
+    "<b>5. Seasons</b> — every season lasts 28 days. Day 28 is a Festival: harvest the festival crops in time for a big reward.<br>" +
+    "<b>Keys:</b> 1–4 tools · M mute · S settings · Esc close windows.<br>" +
+    "Your garden autosaves after every action.</div>");
+}
+function showSettings(){
+  const s = settings;
+  openModal("<h2>⚙ Settings</h2>" +
+    "<div class='set-row'><span>Graphics preset</span><span class='preset-row'>" +
+    ["low","medium","high"].map(p =>
+      "<button class='preset" + (s.preset === p ? " active" : "") + "' data-preset='" + p + "'>" +
+      p.charAt(0).toUpperCase() + p.slice(1) + "</button>").join("") + "</span></div>" +
+    "<div class='set-row'><span>Animations</span><input type='checkbox' id='setAnim' " + (s.animations ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>Particles (droplets &amp; sparkles)</span><input type='checkbox' id='setPart' " + (s.particles ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>Soft shadows</span><input type='checkbox' id='setShadow' " + (s.shadows ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>Music</span><input type='checkbox' id='setMusic' " + (s.music ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>Sound effects</span><input type='checkbox' id='setSfx' " + (s.sfx ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>UI zoom</span><input type='range' id='setZoom' min='85' max='115' step='5' value='" + Math.round(s.uiScale * 100) + "'></div>" +
+    "<div class='set-row'><span>Show FPS meter</span><input type='checkbox' id='setFps' " + (s.fpsMeter ? "checked" : "") + "></div>" +
+    "<div class='set-row'><span>Reset garden (start over)</span><button class='preset' id='resetSave'>Reset save</button></div>" +
+    "<p style='font-size:12px;color:var(--muted)'>Settings save automatically and apply live — no reload, no lost progress. " +
+    "If the frame rate stays low, the game steps the preset down by itself.</p>");
+  document.querySelectorAll("[data-preset]").forEach(b => {
+    b.onclick = () => { setPreset(b.dataset.preset); closeModal(); showSettings(); AudioEngine.sfx("click"); };
+  });
+  $("setAnim").onchange = e => { settings.animations = e.target.checked; writeSettings(); applySettings(); };
+  $("setPart").onchange = e => { settings.particles = e.target.checked; writeSettings(); applySettings(); };
+  $("setShadow").onchange = e => { settings.shadows = e.target.checked; writeSettings(); applySettings(); };
+  $("setMusic").onchange = e => { settings.music = e.target.checked; writeSettings(); applySettings(); AudioEngine.applyVolume(); };
+  $("setSfx").onchange = e => { settings.sfx = e.target.checked; writeSettings(); applySettings(); };
+  $("setZoom").oninput = e => { settings.uiScale = e.target.value / 100; writeSettings(); applySettings(); };
+  $("setFps").onchange = e => { settings.fpsMeter = e.target.checked; writeSettings(); applySettings(); };
+  $("resetSave").onclick = () => {
+    openModal("<h2>🌙 Start a new garden?</h2><p class='big'>This erases your coins, crops, collection and progress in this browser.</p>" +
+      "<button class='btn-big' id='confirmReset'>Yes, start over</button> " +
+      "<button class='btn-soft' id='cancelReset'>Keep my garden</button>");
+    $("confirmReset").onclick = () => { storeDel(SAVE_KEY); state = freshState(); buildWishes(); closeModal(); render(); showToast("A fresh garden begins!"); };
+    $("cancelReset").onclick = closeModal;
+  };
+}
+function showDaySummary(info){
+  AudioEngine.setMode("summary");
+  openModal("<h2>🌙 Day " + (state.day - 1) + " comes to a close</h2>" +
+    "<div class='summary-line'><span>Weather</span><b>" + info.weather + "</b></div>" +
+    "<div class='summary-line'><span>Plants that grew</span><b>" + info.grown + "</b></div>" +
+    "<div class='summary-line'><span>Crops ready to harvest</span><b>" + info.ready + "</b></div>" +
+    "<div class='summary-line'><span>Season</span><b>" + info.seasonText + "</b></div>" +
+    (info.newSeason ? "<div class='summary-line'><span>🌟</span><b>A new season begins!</b></div>" : "") +
+    (info.festival ? "<div class='summary-line'><span>🎪</span><b>" + info.festival + "</b></div>" : "") +
+    "<p style='font-size:13px;color:var(--muted)'>Your garden is saved. Tomorrow brings new wishes.</p>" +
+    "<button class='btn-big' id='summaryOk'>Continue to Day " + state.day + "</button>");
+  $("summaryOk").onclick = () => { closeModal(); AudioEngine.setMode("play"); };
+}
+
+/* ---------------- Actions -------------------------------------------- */
+function usePlot(i, el){
+  const p = state.plots[i], tool = state.tool;
+  if(tool === "plant"){
+    if(p){ showToast("This plot is already occupied."); AudioEngine.sfx("error"); return; }
+    const id = state.selected, c = CROPS[id];
+    if(!state.seeds[id]){ showToast("You don't have this seed. Visit the shop!"); AudioEngine.sfx("error"); return; }
+    if(!cropInSeason(id)){ showToast("This crop prefers " + c.season + "."); AudioEngine.sfx("error"); return; }
+    state.seeds[id]--;
+    state.plots[i] = { crop:id, growth:0, watered:false };
+    progressWish("plant");
+    addJournal("Planted " + c.name + ".");
+    AudioEngine.sfx("plant");
+    render();
+    const cropEl = document.querySelectorAll(".plot")[i].querySelector(".crop");
+    if(cropEl) cropEl.classList.add("pop");
+    showToast(c.name + " planted!");
+  } else if(tool === "water"){
+    if(!p){ showToast("There is nothing to water here."); AudioEngine.sfx("error"); return; }
+    if(p.watered){ showToast("This plant is already watered."); AudioEngine.sfx("error"); return; }
+    p.watered = true;
+    if(state.upgradesOwned.copperCan) p.growth = Math.min(CROPS[p.crop].days, p.growth + 1);
+    progressWish("water");
+    addJournal("Watered " + CROPS[p.crop].name + ".");
+    AudioEngine.sfx("water");
+    render();
+    const plotEl = document.querySelectorAll(".plot")[i];
+    if(plotEl){ droplets(plotEl); const c = plotEl.querySelector(".crop"); if(c) c.classList.add("pop"); }
+    showToast("A refreshing drink for your plant! 💧");
+  } else if(tool === "harvest"){
+    if(!p){ showToast("This plot is empty."); AudioEngine.sfx("error"); return; }
+    const c = CROPS[p.crop];
+    if(p.growth < c.days){ showToast("Not ready yet. Give it more time!"); AudioEngine.sfx("error"); return; }
+    const id = p.crop;
+    state.harvests[id] = (state.harvests[id] || 0) + 1;
+    state.harvestedTotal[id] = (state.harvestedTotal[id] || 0) + 1;
+    if(season().favour.includes(id)) state.festHarvest++;
+    state.plots[i] = null;
+    grantXP(c.xp);
+    progressWish("harvest");
+    addJournal("Harvested " + c.name + ".");
+    AudioEngine.sfx("harvest");
+    render();
+    burst(el, "✨");
+    showToast("Lovely harvest! " + c.name + " added to your basket.");
+    checkMasterGardener();
+  } else {
+    if(!p){ showToast("An empty plot. Maybe plant something?"); AudioEngine.sfx("error"); return; }
+    const c = CROPS[p.crop];
+    AudioEngine.sfx("click");
+    openModal("<h2>" + c.emoji + " " + c.name + "</h2>" +
+      "<p>Growth: " + Math.min(p.growth, c.days) + " / " + c.days + " days.</p>" +
+      "<p>Soil: " + (p.watered ? "Watered 💧" : "Dry ☀️") + "</p>" +
+      "<p>Harvest value: " + sellValue(p.crop) + " coins" +
+      (c.season === seasonName() ? " (in season +25%)" : "") + ".</p>" +
+      "<p>" + c.blurb + "</p>" +
+      "<p>" + (p.growth >= c.days ? "Your crop is ready to harvest!" : "Keep caring for your little plant.") + "</p>");
+  }
+}
+function checkMasterGardener(){
+  if(state.masterBonus) return;
+  const done = CROP_IDS.every(id => (state.harvestedTotal[id] || 0) > 0);
+  if(done){
+    state.masterBonus = true;
+    state.coins += 50; grantXP(50);
+    addJournal("Master Gardener! Every crop harvested. Bonus: 50 coins, 50 XP.");
+    showToast("🏆 Master Gardener! +50 coins, +50 XP");
+    AudioEngine.sfx("levelup");
+  }
+}
+function sellCrop(id){
+  const count = state.harvests[id] || 0;
+  if(!count) return;
+  const c = CROPS[id];
+  const earned = count * sellValue(id);
+  state.coins += earned;
+  state.harvests[id] = 0;
+  progressWish("sell", count);
+  progressWish("earn", earned);
+  addJournal("Sold " + count + " " + c.name + " for " + earned + " coins.");
+  AudioEngine.sfx("coin");
+  render();
+  showToast("Sold for " + earned + " coins! 🪙");
+}
+function endDay(){
+  const prevSeason = seasonIdx();
+  state.day++;
+  state.weather = Math.floor(Math.random() * WEATHERS.length);
+  const w = todaysWeather();
+  let grown = 0, windfall = 0;
+  state.plots.forEach(p => {
+    if(!p) return;
+    if(w.rain) p.watered = true;
+    if(w.mist){ p.growth++; grown++; }
+    else if(p.watered){ p.growth++; grown++; }
+    p.watered = false;
+  });
+  if(w.breezy){ windfall = 3; state.coins += windfall; }
+  buildWishes();
+  const newSeason = seasonIdx() !== prevSeason;
+  let festivalMsg = "";
+  if(newSeason){
+    addJournal("A new season begins: " + season().name + ".");
+    AudioEngine.sfx("season");
+  }
+  // Festival judged on the morning after day 28, against the festival
+  // crops actually harvested during that season (state.festHarvest).
+  const prevDayInSeason = ((state.day - 2) % 28) + 1;
+  if(prevDayInSeason === 28){
+    const fKey = prevSeason + "-" + Math.floor((state.day - 2) / 28);
+    const goal = SEASONS[prevSeason].festGoal;
+    const have = state.festHarvest;
+    if(have >= goal && !state.festivalsWon.includes(fKey)){
+      state.festivalsWon.push(fKey);
+      state.festivals++;
+      state.coins += 60; grantXP(40);
+      festivalMsg = SEASONS[prevSeason].name + " Festival won! " + have + " festival crops — +60 coins, +40 XP.";
+      addJournal(festivalMsg);
+    } else if(!state.festivalsWon.includes(fKey)){
+      festivalMsg = SEASONS[prevSeason].name + " Festival passed — the garden needed " + goal +
+        " festival crops (" + have + " harvested). Next season, try again!";
+      addJournal(festivalMsg);
+    }
+    state.festHarvest = 0;
+  }
+  if(w.rain) addJournal("Rain watered the garden.");
+  else addJournal("A new day has begun.");
+  render();
+  const ready = state.plots.filter(p => p && p.growth >= CROPS[p.crop].days).length;
+  showDaySummary({
+    weather: w.emoji + " " + w.name + (windfall ? " · +3 coins found in the breeze" : ""),
+    grown, ready,
+    seasonText: season().emoji + " " + season().name + " · Day " + seasonDay() + " of 28",
+    newSeason, festival: festivalMsg
+  });
+  if(!w.rain && grown === 0) showToast("The day passed. Water your plants to help them grow.");
+  else if(w.rain) showToast("Rainy day! Your garden is watered.");
+  else showToast("Your garden has grown a little.");
+}
+
+/* ---------------- Event bindings ------------------------------------- */
+document.querySelectorAll("[data-tool]").forEach(b => {
+  b.onclick = () => { state.tool = b.dataset.tool; AudioEngine.sfx("click"); render(); };
+});
+$("nextDay").onclick = () => {
+  AudioEngine.sfx("click");
+  openModal("<h2>🌙 End the day?</h2>" +
+    "<p class='big'>Your garden will grow overnight if it has been watered. " +
+    "Rain may water your plants automatically. Tomorrow brings fresh wishes.</p>" +
+    "<button class='btn-big' id='confirmDay'>Yes, rest for the night</button>");
+  $("confirmDay").onclick = () => { closeModal(); endDay(); };
+};
+$("modalClose").onclick = closeModal;
+$("modalBg").addEventListener("click", e => { if(e.target.id === "modalBg") closeModal(); });
+$("settingsBtn").onclick = () => { AudioEngine.sfx("click"); showSettings(); };
+$("helpBtn").onclick = () => { AudioEngine.sfx("click"); showHelp(); };
+$("muteBtn").onclick = () => {
+  settings.muted = !settings.muted;
+  writeSettings(); applySettings();
+  if(!settings.muted) AudioEngine.sfx("click");
+};
+$("volSlider").oninput = e => {
+  settings.volume = +e.target.value;
+  if(settings.volume > 0) settings.muted = false;
+  writeSettings(); applySettings();
+};
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ closeModal(); return; }
+  if(!$("startOverlay").classList.contains("hidden")) return;
+  if(e.key === "1"){ state.tool = "plant"; render(); }
+  if(e.key === "2"){ state.tool = "water"; render(); }
+  if(e.key === "3"){ state.tool = "harvest"; render(); }
+  if(e.key === "4"){ state.tool = "inspect"; render(); }
+  if(e.key === "m" || e.key === "M"){ settings.muted = !settings.muted; writeSettings(); applySettings(); }
+  if(e.key === "s" || e.key === "S"){ showSettings(); }
+  if(e.key === "h" || e.key === "H"){ showHelp(); }
+});
+document.addEventListener("visibilitychange", () => { if(!document.hidden) writeSave(); });
+
+/* ---------------- Start flow ----------------------------------------- */
+function beginPlay(){
+  AudioEngine.unlock();
+  AudioEngine.setMode("play");
+  state.started = true;
+  $("startOverlay").classList.add("hidden");
+  render();
+}
+$("startBtn").onclick = () => { AudioEngine.sfx("click"); beginPlay(); };
+$("howBtn").onclick = () => { beginPlay(); showHelp(); };
+
+/* ---------------- QA hooks (deterministic screenshot scenes) --------- */
+function applyShotScene(name){
+  // Staged from the real game systems: sets real state, then renders.
+  const fresh = freshState();
+  if(name === "cover"){
+    Object.assign(state, fresh, {
+      day:14, coins:132, xp:64, level:2,
+      seeds:{ turnip:2, carrot:3, berry:2, tulip:1, pumpkin:1, bluebell:2 },
+      harvests:{ carrot:2, turnip:1 }, tool:"water", selected:"carrot",
+      festHarvest:2,
+      harvestedTotal:{ turnip:3, carrot:2, berry:1, tulip:1, pumpkin:0, bluebell:1 },
+      plots:[
+        { crop:"turnip", growth:2, watered:true }, { crop:"carrot", growth:1, watered:true },
+        { crop:"berry", growth:4, watered:false }, { crop:"tulip", growth:2, watered:true },
+        { crop:"pumpkin", growth:0, watered:false }, null,
+        { crop:"carrot", growth:3, watered:true }, { crop:"bluebell", growth:1, watered:false },
+        { crop:"turnip", growth:1, watered:true }
+      ],
+      quests:[
+        { text:"Water 2 plants", type:"water", goal:2, progress:1, reward:15, claimed:false },
+        { text:"Harvest 1 crop", type:"harvest", goal:1, progress:0, reward:25, claimed:false },
+        { text:"Plant 2 seeds", type:"plant", goal:2, progress:2, reward:20, claimed:false }
+      ],
+      weather:0
+    });
+  } else if(name === "summer"){
+    Object.assign(state, fresh, {
+      day:42, coins:210, xp:88, level:3,
+      seeds:{ turnip:1, carrot:1, berry:4, tulip:0, pumpkin:2, bluebell:0 },
+      harvests:{ berry:3, carrot:1 }, tool:"harvest", selected:"berry",
+      festHarvest:3, upgradesOwned:{ copperCan:true },
+      harvestedTotal:{ turnip:5, carrot:4, berry:3, tulip:2, pumpkin:0, bluebell:0 },
+      plots:[
+        { crop:"berry", growth:4, watered:true }, { crop:"berry", growth:2, watered:true },
+        { crop:"turnip", growth:2, watered:false }, { crop:"berry", growth:3, watered:true },
+        null, { crop:"carrot", growth:3, watered:true },
+        { crop:"berry", growth:1, watered:false }, { crop:"turnip", growth:0, watered:true },
+        { crop:"berry", growth:4, watered:true }
+      ],
+      quests:[
+        { text:"Harvest 2 crops", type:"harvest", goal:2, progress:1, reward:40, claimed:false },
+        { text:"Sell 2 harvested crops", type:"sell", goal:2, progress:0, reward:30, claimed:false },
+        { text:"Water 3 plants", type:"water", goal:3, progress:3, reward:22, claimed:false }
+      ],
+      weather:0
+    });
+  } else if(name === "autumn"){
+    Object.assign(state, fresh, {
+      day:78, coins:96, xp:41, level:4,
+      seeds:{ turnip:0, carrot:0, berry:1, tulip:0, pumpkin:3, bluebell:1 },
+      harvests:{ pumpkin:2 }, tool:"plant", selected:"pumpkin",
+      festHarvest:3, upgradesOwned:{ copperCan:true, compost:true },
+      harvestedTotal:{ turnip:6, carrot:5, berry:4, tulip:3, pumpkin:3, bluebell:2 },
+      plots:[
+        { crop:"pumpkin", growth:5, watered:true }, { crop:"pumpkin", growth:3, watered:true },
+        { crop:"pumpkin", growth:1, watered:false }, { crop:"turnip", growth:2, watered:true },
+        { crop:"pumpkin", growth:4, watered:false }, null,
+        { crop:"bluebell", growth:2, watered:true }, { crop:"pumpkin", growth:2, watered:true },
+        null
+      ],
+      quests:[
+        { text:"Harvest 3 crops", type:"harvest", goal:3, progress:2, reward:55, claimed:false },
+        { text:"Earn 40 coins today", type:"earn", goal:40, progress:25, reward:25, claimed:false },
+        { text:"Plant 2 seeds", type:"plant", goal:2, progress:0, reward:20, claimed:false }
+      ],
+      weather:4
+    });
+  } else if(name === "summary"){
+    Object.assign(state, fresh, {
+      day:15, coins:88, xp:30, level:2,
+      seeds:{ turnip:2, carrot:2, berry:1, tulip:1, pumpkin:0, bluebell:1 },
+      harvests:{ turnip:1 }, tool:"plant", selected:"turnip",
+      festHarvest:1,
+      harvestedTotal:{ turnip:2, carrot:1, berry:0, tulip:0, pumpkin:0, bluebell:0 },
+      plots:[
+        { crop:"turnip", growth:2, watered:false }, { crop:"carrot", growth:2, watered:false },
+        { crop:"berry", growth:1, watered:false }, null,
+        { crop:"tulip", growth:3, watered:false }, { crop:"turnip", growth:1, watered:false },
+        null, null, { crop:"carrot", growth:3, watered:false }
+      ],
+      quests:[
+        { text:"Water 2 plants", type:"water", goal:2, progress:2, reward:15, claimed:false },
+        { text:"Harvest 1 crop", type:"harvest", goal:1, progress:1, reward:25, claimed:false },
+        { text:"Plant 3 seeds", type:"plant", goal:3, progress:1, reward:30, claimed:false }
+      ],
+      weather:0
+    });
+  }
+  state.started = true;
+  $("startOverlay").classList.add("hidden");
+  render();
+  if(name === "summary"){
+    showDaySummary({ weather:"☀️ Sunny day", grown:4, ready:3,
+      seasonText:"🌱 Spring · Day 15 of 28", newSeason:false, festival:"" });
+  }
+  return name;
+}
+window.__mosslight = {
+  version: 2,
+  state(){ return state; },
+  settings(){ return settings; },
+  audio(){ return AudioEngine.state(); },
+  perf(){ return Perf.report(); },
+  perfMark(){ Perf.mark(); },
+  shot(name){ return applyShotScene(name); },
+  reset(){ state = freshState(); buildWishes(); render(); }
+};
+
+/* ---------------- Init ------------------------------------------------ */
+applySettings();
+const params = new URLSearchParams(location.search);
+const shotName = params.get("shot");
+if(shotName){
+  applyShotScene(shotName);
+} else {
+  render();
+  if(state.started){
+    // Returning gardener: land straight back in the garden.
+    $("startOverlay").classList.add("hidden");
+  } else {
+    if(state.day > 1) $("startBtn").textContent = "🌱 Continue — Day " + state.day;
+    $("startOverlay").classList.remove("hidden");
+  }
+}
+</script>
+</body>
+</html>
