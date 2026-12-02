@@ -571,16 +571,22 @@ function festivalGoal(){
 }
 /* ---------------- Audio engine (Web Audio synthesis, Supporting) ---- */
 const AudioEngine = (function(){
-  let ctx = null, master = null, musicBus = null, sfxBus = null;
-  let musicTimer = null, nextNoteAt = 0, beatStep = 0, mode = "title";
+  let ctx = null, master = null, musicBus = null, sfxBus = null, limiter = null, noiseBuf = null;
+  let musicTimer = null, musicStarts = 0, nextNoteAt = 0, beatStep = 0, mode = "title";
   let duckUntil = 0;
+  let meterNode = null;
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C D E G A C6
   const BASS  = [130.81, 146.83, 164.81, 196.00];
   function ensure(){
     if(ctx) return ctx;
     try{
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.connect(ctx.destination);
+      // Gentle limiter: louder music + SFX can overlap without ever clipping.
+      limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -14; limiter.knee.value = 20; limiter.ratio.value = 6;
+      limiter.attack.value = 0.003; limiter.release.value = 0.18;
+      master = ctx.createGain();
+      master.connect(limiter); limiter.connect(ctx.destination);
       musicBus = ctx.createGain(); musicBus.connect(master);
       sfxBus = ctx.createGain(); sfxBus.connect(master);
     }catch(e){ ctx = null; }
@@ -590,12 +596,16 @@ const AudioEngine = (function(){
     if(!master) return;
     const v = settings.volume / 100;
     master.gain.value = settings.muted ? 0 : v;
-    musicBus.gain.value = settings.music ? 0.5 : 0;
+    musicBus.gain.value = settings.music ? 0.8 : 0;
     sfxBus.gain.value = settings.sfx ? 1 : 0;
   }
-  function unlock(){
+  // Unlock must complete resume() BEFORE any note is scheduled: scheduling
+  // against a suspended clock queues notes at frozen times. Fire-and-forget
+  // callers are fine — this returns a promise they do not need to await.
+  async function unlock(){
     const c = ensure();
-    if(c && c.state === "suspended") c.resume();
+    if(!c) return;
+    try{ if(c.state === "suspended") await c.resume(); }catch(e){}
     applyVolume();
     startMusic();
   }
@@ -610,7 +620,9 @@ const AudioEngine = (function(){
     o.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + 0.05);
   }
   function scheduleMusic(){
-    if(!ctx || !settings.music || settings.muted) return;
+    // Never schedule against a suspended clock: currentTime is frozen there,
+    // so notes would queue at stale times instead of playing.
+    if(!ctx || ctx.state !== "running" || !settings.music || settings.muted) return;
     const spb = mode === "title" ? 0.62 : mode === "summary" ? 0.58 : 0.46;
     while(nextNoteAt < ctx.currentTime + 0.35){
       const now = ctx.currentTime;
@@ -618,56 +630,94 @@ const AudioEngine = (function(){
       const duck = now < duckUntil ? 0.35 : 1;
       if(beatStep % 8 === 0){
         const root = BASS[(Math.floor(beatStep / 8) + (seasonIdx())) % 4];
-        tone(musicBus, root, at, spb * 4, "triangle", 0.10 * duck);
-        tone(musicBus, root * 1.5, at, spb * 4, "sine", 0.05 * duck);
+        tone(musicBus, root, at, spb * 4, "triangle", 0.30 * duck);
+        tone(musicBus, root * 1.5, at, spb * 4, "sine", 0.15 * duck);
       }
       if(beatStep % 2 === 0 || mode === "play"){
         const n = SCALE[(beatStep * 3 + seasonIdx()) % SCALE.length];
-        tone(musicBus, n, at, spb * 1.6, "sine", 0.075 * duck);
-        if(beatStep % 4 === 2) tone(musicBus, n / 2, at, spb, "triangle", 0.04 * duck);
+        tone(musicBus, n, at, spb * 1.6, "sine", 0.30 * duck);
+        if(beatStep % 4 === 2) tone(musicBus, n / 2, at, spb, "triangle", 0.16 * duck);
       }
       if(mode === "festival" && beatStep % 4 === 0){
-        tone(musicBus, SCALE[(beatStep + 2) % SCALE.length] * 2, at, 0.3, "sine", 0.05 * duck);
+        tone(musicBus, SCALE[(beatStep + 2) % SCALE.length] * 2, at, 0.3, "sine", 0.28 * duck);
       }
       nextNoteAt = at + spb;
       beatStep++;
     }
   }
   function startMusic(){
-    if(!ctx || musicTimer) return;
+    // Single scheduler, and only once the context is actually running.
+    if(!ctx || ctx.state !== "running" || musicTimer) return;
     nextNoteAt = ctx.currentTime + 0.1; beatStep = 0;
     musicTimer = setInterval(scheduleMusic, 180);
+    musicStarts++;
   }
   function setMode(m){ mode = m; }
   function duck(){
     if(!ctx) return;
     duckUntil = ctx.currentTime + 0.35;
   }
+  // Soft filtered-noise splash for the watering sound (cached 0.5 s buffer).
+  function splash(bus, at, dur, gain){
+    if(!ctx) return;
+    if(!noiseBuf){
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1400; f.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(f); f.connect(g); g.connect(bus);
+    src.start(at); src.stop(at + dur + 0.05);
+  }
   function sfx(kind){
     if(!ensure() || !settings.sfx || settings.muted) return;
-    if(ctx.state === "suspended") return;
+    // A suspended context swallows scheduled sounds: resume on this gesture
+    // and let the next sound play instead of queuing into a frozen clock.
+    if(ctx.state === "suspended"){ ctx.resume().catch(()=>{}); return; }
     const t = ctx.currentTime + 0.01;
     duck();
-    if(kind === "plant"){ tone(sfxBus, 320, t, 0.18, "sine", 0.22, 140); }
+    if(kind === "plant"){ tone(sfxBus, 320, t, 0.18, "sine", 0.45, 140); }
     else if(kind === "water"){
-      for(let i = 0; i < 3; i++) tone(sfxBus, 900 - i * 220, t + i * 0.09, 0.12, "sine", 0.12, 500 - i * 120);
+      // Clearly water, not a plant blip: five descending droplet plinks over
+      // a soft filtered-noise splash. High, bright, ~0.6 s long.
+      const drops = [[1150, 620], [980, 540], [820, 470], [680, 410], [560, 360]];
+      drops.forEach((d, i) => tone(sfxBus, d[0], t + i * 0.075, 0.18, "sine", 0.32, d[1]));
+      splash(sfxBus, t, 0.30, 0.20);
     }
     else if(kind === "harvest"){
-      [660, 830, 990].forEach((f, i) => tone(sfxBus, f, t + i * 0.07, 0.22, "triangle", 0.16));
+      [660, 830, 990].forEach((f, i) => tone(sfxBus, f, t + i * 0.07, 0.22, "triangle", 0.35));
     }
-    else if(kind === "coin"){ tone(sfxBus, 1320, t, 0.12, "sine", 0.16); tone(sfxBus, 1760, t + 0.09, 0.2, "sine", 0.16); }
-    else if(kind === "error"){ tone(sfxBus, 140, t, 0.22, "sawtooth", 0.07, 90); }
-    else if(kind === "click"){ tone(sfxBus, 700, t, 0.06, "sine", 0.10); }
+    else if(kind === "coin"){ tone(sfxBus, 1320, t, 0.12, "sine", 0.35); tone(sfxBus, 1760, t + 0.09, 0.2, "sine", 0.35); }
+    else if(kind === "error"){ tone(sfxBus, 140, t, 0.22, "sawtooth", 0.28, 90); }
+    else if(kind === "click"){ tone(sfxBus, 700, t, 0.06, "sine", 0.25); }
     else if(kind === "levelup"){
-      [523, 659, 784, 1047].forEach((f, i) => tone(sfxBus, f, t + i * 0.09, 0.3, "triangle", 0.16));
+      [523, 659, 784, 1047].forEach((f, i) => tone(sfxBus, f, t + i * 0.09, 0.3, "triangle", 0.35));
     }
     else if(kind === "season"){
-      [392, 523, 659, 784].forEach((f, i) => tone(sfxBus, f, t + i * 0.11, 0.35, "sine", 0.14));
+      [392, 523, 659, 784].forEach((f, i) => tone(sfxBus, f, t + i * 0.11, 0.35, "sine", 0.32));
     }
   }
+  // Live output meter (QA hook): a passive AnalyserNode tap on the limiter
+  // output — what the player actually hears. Returns {peak, rms} of the most
+  // recent ~46 ms frame. Creating it never changes the audio.
+  function meter(){
+    if(!ctx || !limiter) return { peak: 0, rms: 0 };
+    if(!meterNode){ meterNode = ctx.createAnalyser(); meterNode.fftSize = 2048; limiter.connect(meterNode); }
+    const buf = new Float32Array(meterNode.fftSize);
+    meterNode.getFloatTimeDomainData(buf);
+    let peak = 0, sum = 0;
+    for(let i = 0; i < buf.length; i++){ const v = buf[i]; const a = Math.abs(v); if(a > peak) peak = a; sum += v * v; }
+    return { peak, rms: Math.sqrt(sum / buf.length) };
+  }
   return {
-    unlock, applyVolume, setMode, sfx,
-    state(){ return { hasCtx:!!ctx, ctxState:ctx ? ctx.state : "none", muted:settings.muted, volume:settings.volume, music:settings.music, sfx:settings.sfx, mode }; }
+    unlock, applyVolume, setMode, sfx, meter,
+    state(){ return { hasCtx:!!ctx, ctxState:ctx ? ctx.state : "none", muted:settings.muted, volume:settings.volume, music:settings.music, sfx:settings.sfx, mode, timer:!!musicTimer, musicStarts, masterGain:master ? master.gain.value : 0, musicGain:musicBus ? musicBus.gain.value : 0, sfxGain:sfxBus ? sfxBus.gain.value : 0 }; }
   };
 })();
 
@@ -1246,7 +1296,7 @@ document.addEventListener("keydown", e => {
   if(e.key === "s" || e.key === "S"){ showSettings(); }
   if(e.key === "h" || e.key === "H"){ showHelp(); }
 });
-document.addEventListener("visibilitychange", () => { if(!document.hidden) writeSave(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ writeSave(); AudioEngine.unlock(); } });
 
 /* ---------------- Start flow ----------------------------------------- */
 function beginPlay(){
@@ -1258,6 +1308,19 @@ function beginPlay(){
 }
 $("startBtn").onclick = () => { AudioEngine.sfx("click"); beginPlay(); };
 $("howBtn").onclick = () => { beginPlay(); showHelp(); };
+// Returning players never see the start overlay, so beginPlay() never runs
+// for them — and until this fix nothing ever called unlock()/startMusic(),
+// so BGM never started for their whole session (only SFX, which ensure the
+// context on demand). Any first gesture anywhere now unlocks audio; if the
+// garden is already started it also switches music from title to play mode.
+// Idempotent: unlock() starts at most one music timer, and re-resumes the
+// context if it was suspended again (e.g. after a tab switch).
+function unlockAudioOnGesture(){
+  AudioEngine.unlock();
+  if(state.started) AudioEngine.setMode("play");
+}
+document.addEventListener("pointerdown", unlockAudioOnGesture);
+document.addEventListener("keydown", unlockAudioOnGesture);
 
 /* ---------------- QA hooks (deterministic screenshot scenes) --------- */
 function applyShotScene(name){
@@ -1361,6 +1424,7 @@ window.__mosslight = {
   state(){ return state; },
   settings(){ return settings; },
   audio(){ return AudioEngine.state(); },
+  meter(){ return AudioEngine.meter(); },
   perf(){ return Perf.report(); },
   perfMark(){ Perf.mark(); },
   shot(name){ return applyShotScene(name); },
