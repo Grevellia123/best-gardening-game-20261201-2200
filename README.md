@@ -35,15 +35,5 @@ All screenshots are genuine frames captured from the running game, in `screensho
 - `screenshots/02-systems.jpg` — shop cards, upgrades, harvest collection, season goals, selected-seed panel
 - `screenshots/03-autumn.jpg` — Autumn day 78, rain, pumpkins, festival progress, tool-belt toolbar
 - `screenshots/04-day-summary.jpg` — day-summary modal after ending the day
-- `screenshots/05-main-garden.jpg` — fresh garden, day 1
-- `screenshots/06-watering-can.jpg` — watering in progress, droplet animation
-- `screenshots/07-calendar-progression.jpg` — season calendar
-- `screenshots/08-shop.jpg` — seed shop
-- `screenshots/09-settings.jpg` — settings modal
-- `screenshots/10-harvest.jpg` — harvest moment
-- `screenshots/11-redesign-watering.jpg` — redesigned garden, watering with droplet animation, toast at the top
-- `screenshots/12-redesign-settings.jpg` — redesigned settings (Graphics / Sound / Garden sections)
-- `screenshots/13-redesign-harvest.jpg` — harvest moment in the redesigned garden
-- `screenshots/14-redesign-start.jpg` — start screen with feature row
-- `screenshots/15-redesign-winter.jpg` — winter day 85, bluebells, snow decor
-- `screenshots/16-redesign-journal.jpg` — garden journal and almanac
+
+(The other frames captured during development — 05–16 and the final-audit set 17–24 — are preserved in the project workspace as QA evidence, not part of this submission.)
